@@ -12,6 +12,7 @@ import {
     ChevronRight,
     X,
     FileSpreadsheet,
+    ArrowRightLeft,
 } from "lucide-react";
 
 interface MemberRow {
@@ -97,6 +98,24 @@ export default function AdminMembersPage() {
     const [importing, setImporting] = useState(false);
     const [importProgress, setImportProgress] = useState<{ done: number; total: number } | null>(null);
     const [clearing, setClearing] = useState(false);
+
+    // Entities for unit transfer
+    const [entitiesSectors, setEntitiesSectors] = useState<
+        Array<{ id: string; name: string; units: Array<{ id: string; name: string }> }>
+    >([]);
+    const [transferMember, setTransferMember] = useState<MemberRow | null>(null);
+    const [transferSectorId, setTransferSectorId] = useState("");
+    const [transferUnitId, setTransferUnitId] = useState("");
+    const [transferringMember, setTransferringMember] = useState(false);
+
+    useEffect(() => {
+        fetch("/api/entities")
+            .then((r) => r.json())
+            .then((d) => {
+                if (d.sectors) setEntitiesSectors(d.sectors);
+            })
+            .catch(() => {});
+    }, []);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const fetchMembers = useCallback(async () => {
@@ -391,19 +410,20 @@ export default function AdminMembersPage() {
                                 <th className="py-3 px-3">Job</th>
                                 <th className="py-3 px-3">Job Location</th>
                                 <th className="py-3 px-3">Job Place</th>
+                                <th className="py-3 px-3 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={13} className="py-12 text-center text-gray-400">
+                                    <td colSpan={14} className="py-12 text-center text-gray-400">
                                         <Loader2 size={20} className="animate-spin mx-auto mb-2" />
                                         Loading members...
                                     </td>
                                 </tr>
                             ) : members.length === 0 ? (
                                 <tr>
-                                    <td colSpan={13} className="py-12 text-center text-gray-400">
+                                    <td colSpan={14} className="py-12 text-center text-gray-400">
                                         <FileSpreadsheet size={24} className="mx-auto mb-2 text-gray-300" />
                                         No members found. Upload an Excel/CSV file to get started.
                                     </td>
@@ -435,6 +455,26 @@ export default function AdminMembersPage() {
                                         </td>
                                         <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
                                             {m.jobPlace || "-"}
+                                        </td>
+                                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setTransferMember(m);
+                                                    const matchedSec = entitiesSectors.find(
+                                                        (s) =>
+                                                            m.sector &&
+                                                            s.name.toLowerCase() === m.sector.trim().toLowerCase()
+                                                    );
+                                                    setTransferSectorId(matchedSec?.id || "");
+                                                    setTransferUnitId("");
+                                                }}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white hover:bg-blue-50 text-blue-600 text-[11px] font-semibold transition-colors cursor-pointer"
+                                                title="Transfer Member to Another Unit"
+                                            >
+                                                <ArrowRightLeft size={12} />
+                                                <span>Transfer</span>
+                                            </button>
                                         </td>
                                     </tr>
                                 ))
@@ -473,6 +513,161 @@ export default function AdminMembersPage() {
                     </div>
                 )}
             </div>
+
+            {/* Transfer Member Modal */}
+            {transferMember && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-md overflow-hidden">
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                            <div className="flex items-center gap-2">
+                                <div className="p-2 rounded-xl bg-blue-50 text-blue-600">
+                                    <ArrowRightLeft size={16} />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-bold text-gray-900">
+                                        Transfer Member
+                                    </h3>
+                                    <p className="text-[11px] text-gray-500">
+                                        Move member to another unit
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setTransferMember(null)}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+
+                        <form
+                            onSubmit={async (e) => {
+                                e.preventDefault();
+                                if (!transferMember || !transferUnitId) return;
+                                setTransferringMember(true);
+                                try {
+                                    const res = await fetch(
+                                        `/api/admin/members/${transferMember.id}/transfer`,
+                                        {
+                                            method: "POST",
+                                            headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify({ targetUnitId: transferUnitId }),
+                                        }
+                                    );
+                                    const data = await res.json();
+                                    if (!res.ok) {
+                                        throw new Error(data.error || "Failed to transfer member");
+                                    }
+                                    setTransferMember(null);
+                                    setTransferSectorId("");
+                                    setTransferUnitId("");
+                                    await fetchMembers();
+                                } catch (err: any) {
+                                    alert(err.message || "Error transferring member");
+                                } finally {
+                                    setTransferringMember(false);
+                                }
+                            }}
+                            className="p-5 space-y-4"
+                        >
+                            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 text-xs space-y-1">
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Member:</span>
+                                    <span className="font-bold text-gray-900">
+                                        {transferMember.name || "Unnamed"}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Current Sector:</span>
+                                    <span className="font-semibold text-gray-700">
+                                        {transferMember.sector || "-"}
+                                    </span>
+                                </div>
+                                <div className="flex justify-between">
+                                    <span className="text-gray-500">Current Unit:</span>
+                                    <span className="font-semibold text-gray-700">
+                                        {transferMember.unit || "-"}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                                    Target Sector *
+                                </label>
+                                <select
+                                    required
+                                    value={transferSectorId}
+                                    onChange={(e) => {
+                                        setTransferSectorId(e.target.value);
+                                        setTransferUnitId("");
+                                    }}
+                                    className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer"
+                                >
+                                    <option value="">-- Select Sector --</option>
+                                    {entitiesSectors.map((s) => (
+                                        <option key={s.id} value={s.id}>
+                                            {s.name} Sector
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-bold text-gray-700 mb-1.5">
+                                    Target Unit *
+                                </label>
+                                <select
+                                    required
+                                    disabled={!transferSectorId}
+                                    value={transferUnitId}
+                                    onChange={(e) => setTransferUnitId(e.target.value)}
+                                    className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer disabled:bg-gray-50 disabled:text-gray-400"
+                                >
+                                    <option value="">-- Select Unit --</option>
+                                    {(
+                                        entitiesSectors.find((s) => s.id === transferSectorId)?.units ||
+                                        []
+                                    ).map((u) => (
+                                        <option key={u.id} value={u.id}>
+                                            {u.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div className="flex items-center justify-end gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setTransferMember(null)}
+                                    disabled={transferringMember}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={transferringMember || !transferUnitId}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black text-white text-xs font-bold hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
+                                >
+                                    {transferringMember ? (
+                                        <>
+                                            <Loader2 size={13} className="animate-spin" />
+                                            Transferring...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <ArrowRightLeft size={13} />
+                                            Transfer Member
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
