@@ -25,6 +25,8 @@ import {
     Loader2,
     ArrowUpDown,
     ExternalLink,
+    Copy,
+    Share2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatMobile } from "@/lib/councillor-utils";
@@ -71,6 +73,7 @@ export default function AdminCouncillorsPage() {
 
     // Filters
     const [selectedSector, setSelectedSector] = useState<string>("ALL");
+    const [copiedList, setCopiedList] = useState(false);
     const [statusFilter, setStatusFilter] = useState<"ALL" | "ADMITTED" | "PENDING">("ALL");
     const [searchQuery, setSearchQuery] = useState<string>("");
 
@@ -712,13 +715,64 @@ export default function AdminCouncillorsPage() {
 
             {/* Sector Tabs Bar */}
             <div className="space-y-3 print:hidden">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-gray-400">
                         Filter by Sector
                     </p>
-                    <span className="text-xs text-gray-500">
-                        Showing: {selectedSector === "ALL" ? "All Sectors" : selectedSector} ({councillors.length})
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs text-gray-500">
+                            Showing: {selectedSector === "ALL" ? "All Sectors" : selectedSector} ({councillors.length})
+                        </span>
+                        <button
+                            type="button"
+                            disabled={councillors.length === 0}
+                            onClick={async () => {
+                                const header = `*${selectedSector === "ALL" ? "All Sectors" : `${selectedSector} Sector`} Councillors (${councillors.length})*`;
+                                const lines = councillors.map(
+                                    (c, idx) => `${idx + 1}. ${c.name} - ${c.mobile}`
+                                );
+                                const text = `${header}\n\n${lines.join("\n")}`;
+                                try {
+                                    await navigator.clipboard.writeText(text);
+                                    setCopiedList(true);
+                                    setTimeout(() => setCopiedList(false), 2500);
+                                } catch {
+                                    alert("Failed to copy to clipboard");
+                                }
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 disabled:opacity-40 cursor-pointer transition-colors"
+                            title="Copy Name & Mobile list"
+                        >
+                            {copiedList ? (
+                                <>
+                                    <Check size={13} className="text-emerald-600" />
+                                    <span className="text-emerald-700">Copied!</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Copy size={13} />
+                                    <span>Copy List</span>
+                                </>
+                            )}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={councillors.length === 0}
+                            onClick={() => {
+                                const header = `*${selectedSector === "ALL" ? "All Sectors" : `${selectedSector} Sector`} Councillors (${councillors.length})*`;
+                                const lines = councillors.map(
+                                    (c, idx) => `${idx + 1}. ${c.name} - ${c.mobile}`
+                                );
+                                const text = `${header}\n\n${lines.join("\n")}`;
+                                window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer transition-colors"
+                            title="Send list on WhatsApp"
+                        >
+                            <Share2 size={13} />
+                            <span>WhatsApp</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
