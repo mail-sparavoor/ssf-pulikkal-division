@@ -79,8 +79,9 @@ model Councillor {
   mobile       String
   sector       String
   unit         String
-  designation  String?
-  isAdmitted   Boolean   @default(false)
+  designation    String?
+  councillorType String    @default("NEW")
+  isAdmitted     Boolean   @default(false)
   admittedAt   DateTime?
   eventId      String?
   notes        String?

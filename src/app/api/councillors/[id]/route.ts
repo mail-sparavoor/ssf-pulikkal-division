@@ -45,7 +45,7 @@ export async function PUT(
     try {
         const { id } = await params;
         const body = await request.json();
-        const { name, mobile, sector, unit, designation, notes } = body;
+        const { name, mobile, sector, unit, designation, councillorType, notes } = body;
 
         let canonicalSector = sector ? sector.trim() : undefined;
         let canonicalUnit = unit ? unit.trim() : undefined;
@@ -85,6 +85,9 @@ export async function PUT(
                 ...(canonicalSector && { sector: canonicalSector }),
                 ...(canonicalUnit && { unit: canonicalUnit }),
                 designation: designation !== undefined ? designation?.trim() || null : undefined,
+                ...(councillorType && ["NEW", "OLD", "BOTH"].includes(String(councillorType).toUpperCase())
+                    ? { councillorType: String(councillorType).toUpperCase() }
+                    : {}),
                 notes: notes !== undefined ? notes?.trim() || null : undefined,
             },
         });

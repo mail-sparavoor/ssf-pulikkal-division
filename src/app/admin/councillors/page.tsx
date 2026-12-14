@@ -39,6 +39,7 @@ interface Councillor {
     sector: string;
     unit: string;
     designation?: string | null;
+    councillorType?: "NEW" | "OLD" | "BOTH";
     isAdmitted: boolean;
     admittedAt?: string | null;
     notes?: string | null;
@@ -75,6 +76,7 @@ export default function AdminCouncillorsPage() {
     const [selectedSector, setSelectedSector] = useState<string>("ALL");
     const [copiedList, setCopiedList] = useState(false);
     const [statusFilter, setStatusFilter] = useState<"ALL" | "ADMITTED" | "PENDING">("ALL");
+    const [typeFilter, setTypeFilter] = useState<"ALL" | "NEW" | "OLD" | "BOTH">("ALL");
     const [searchQuery, setSearchQuery] = useState<string>("");
 
     // Quick Admit
@@ -132,6 +134,7 @@ export default function AdminCouncillorsPage() {
         sector: "",
         unit: "",
         designation: "",
+        councillorType: "NEW" as "NEW" | "OLD" | "BOTH",
         notes: "",
     });
     const [formLoading, setFormLoading] = useState(false);
@@ -173,6 +176,9 @@ export default function AdminCouncillorsPage() {
             if (statusFilter && statusFilter !== "ALL") {
                 queryParams.set("status", statusFilter);
             }
+            if (typeFilter && typeFilter !== "ALL") {
+                queryParams.set("type", typeFilter);
+            }
             if (searchQuery.trim()) {
                 queryParams.set("search", searchQuery.trim());
             }
@@ -198,7 +204,7 @@ export default function AdminCouncillorsPage() {
 
     useEffect(() => {
         fetchData();
-    }, [selectedSector, statusFilter]);
+    }, [selectedSector, statusFilter, typeFilter]);
 
     // Handle search with debounce
     useEffect(() => {
@@ -321,6 +327,7 @@ export default function AdminCouncillorsPage() {
                     sector: "",
                     unit: "",
                     designation: "",
+                    councillorType: "NEW",
                     notes: "",
                 });
                 fetchData();
@@ -385,6 +392,7 @@ export default function AdminCouncillorsPage() {
             sector: c.sector,
             unit: c.unit,
             designation: c.designation || "",
+            councillorType: c.councillorType || "NEW",
             notes: c.notes || "",
         });
         const matched = entitiesSectors.find(
@@ -499,6 +507,7 @@ export default function AdminCouncillorsPage() {
                                 sector: selectedSector !== "ALL" ? selectedSector : "",
                                 unit: "",
                                 designation: "",
+                                councillorType: "NEW",
                                 notes: "",
                             });
                             setIsCustomUnit(false);
@@ -856,6 +865,30 @@ export default function AdminCouncillorsPage() {
                             {st === "PENDING" && "Pending Only"}
                         </button>
                     ))}
+
+                    <span className="h-5 w-px bg-gray-200 mx-1 hidden sm:inline-block" />
+
+                    {(["ALL", "NEW", "OLD", "BOTH"] as const).map((tp) => (
+                        <button
+                            key={tp}
+                            onClick={() => setTypeFilter(tp)}
+                            className={cn(
+                                "px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer",
+                                typeFilter === tp
+                                    ? tp === "OLD"
+                                        ? "bg-amber-600 text-white"
+                                        : tp === "BOTH"
+                                            ? "bg-purple-600 text-white"
+                                            : "bg-black text-white"
+                                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                            )}
+                        >
+                            {tp === "ALL" && "All Types"}
+                            {tp === "NEW" && "New"}
+                            {tp === "OLD" && "Old"}
+                            {tp === "BOTH" && "Old & New"}
+                        </button>
+                    ))}
                 </div>
             </div>
 
@@ -914,7 +947,24 @@ export default function AdminCouncillorsPage() {
                                         {/* Name */}
                                         <td className="py-3.5 px-4 font-medium text-black">
                                             <div className="flex flex-col">
-                                                <span className="font-semibold">{c.name}</span>
+                                                <div className="flex items-center gap-1.5 flex-wrap">
+                                                    <span className="font-semibold">{c.name}</span>
+                                                    {c.councillorType === "OLD" && (
+                                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-200">
+                                                            Old
+                                                        </span>
+                                                    )}
+                                                    {c.councillorType === "BOTH" && (
+                                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-purple-100 text-purple-800 border border-purple-200">
+                                                            Old &amp; New
+                                                        </span>
+                                                    )}
+                                                    {(!c.councillorType || c.councillorType === "NEW") && (
+                                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
+                                                            New
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 {c.designation && (
                                                     <span className="text-[10px] text-gray-400 font-normal">
                                                         {c.designation}
@@ -1300,6 +1350,27 @@ export default function AdminCouncillorsPage() {
                                     </a>
                                 </div>
                             )}
+
+                            {/* Councillor Type */}
+                            <div>
+                                <label className="block font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                                    Councillor Type *
+                                </label>
+                                <select
+                                    value={form.councillorType}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            councillorType: e.target.value as "NEW" | "OLD" | "BOTH",
+                                        })
+                                    }
+                                    className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer"
+                                >
+                                    <option value="NEW">New Councillor</option>
+                                    <option value="OLD">Old Councillor</option>
+                                    <option value="BOTH">Both (Old &amp; New)</option>
+                                </select>
+                            </div>
 
                             {/* Designation */}
                             <div>

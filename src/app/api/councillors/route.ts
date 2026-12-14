@@ -10,6 +10,7 @@ export async function GET(request: NextRequest) {
         const sector = searchParams.get("sector");
         const search = searchParams.get("search");
         const status = searchParams.get("status"); // ALL, ADMITTED, PENDING
+        const typeFilter = searchParams.get("type"); // ALL, NEW, OLD, BOTH
 
         // Fetch all councillors to compute accurate stats and unique sector lists
         const all = await prisma.councillor.findMany({
@@ -58,6 +59,16 @@ export async function GET(request: NextRequest) {
             }
         }
 
+        if (typeFilter && typeFilter !== "ALL") {
+            if (typeFilter === "OLD") {
+                filtered = filtered.filter((c) => c.councillorType === "OLD" || c.councillorType === "BOTH");
+            } else if (typeFilter === "NEW") {
+                filtered = filtered.filter((c) => c.councillorType === "NEW" || c.councillorType === "BOTH");
+            } else if (typeFilter === "BOTH") {
+                filtered = filtered.filter((c) => c.councillorType === "BOTH");
+            }
+        }
+
         if (search && search.trim()) {
             const query = search.trim().toLowerCase();
             const queryDigits = search.replace(/\D/g, "");
@@ -97,7 +108,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
-        const { name, mobile, sector, unit, designation, notes, eventId } = body;
+        const { name, mobile, sector, unit, designation, councillorType, notes, eventId } = body;
 
         if (!name || !name.trim()) {
             return NextResponse.json({ error: "Name is required" }, { status: 400 });
@@ -177,6 +188,12 @@ export async function POST(request: NextRequest) {
             }
         }
 
+        const validTypes = ["NEW", "OLD", "BOTH"];
+        const resolvedType =
+            typeof councillorType === "string" && validTypes.includes(councillorType.toUpperCase())
+                ? councillorType.toUpperCase()
+                : "NEW";
+
         const councillor = await prisma.councillor.create({
             data: {
                 ticketNumber,
@@ -185,6 +202,7 @@ export async function POST(request: NextRequest) {
                 sector: canonicalSector,
                 unit: canonicalUnit,
                 designation: designation?.trim() || null,
+                councillorType: resolvedType,
                 notes: notes?.trim() || null,
                 eventId: eventId || null,
             },
