@@ -13,6 +13,7 @@ import {
     X,
     FileSpreadsheet,
     ArrowRightLeft,
+    Plus,
 } from "lucide-react";
 
 interface MemberRow {
@@ -107,6 +108,26 @@ export default function AdminMembersPage() {
     const [transferSectorId, setTransferSectorId] = useState("");
     const [transferUnitId, setTransferUnitId] = useState("");
     const [transferringMember, setTransferringMember] = useState(false);
+
+    // Add Member modal state
+    const [showAddModal, setShowAddModal] = useState(false);
+    const [addingMember, setAddingMember] = useState(false);
+    const [addSectorId, setAddSectorId] = useState("");
+    const [addForm, setAddForm] = useState({
+        slNo: "",
+        name: "",
+        mobile: "",
+        dob: "",
+        age: "",
+        sector: "",
+        unit: "",
+        educationType: "",
+        course: "",
+        institution: "",
+        job: "",
+        jobLocation: "",
+        jobPlace: "",
+    });
 
     useEffect(() => {
         fetch("/api/entities")
@@ -259,6 +280,15 @@ export default function AdminMembersPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                        type="button"
+                        onClick={() => setShowAddModal(true)}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                        <Plus size={15} />
+                        <span>Add Member</span>
+                    </button>
+
                     <input
                         ref={fileInputRef}
                         type="file"
@@ -660,6 +690,259 @@ export default function AdminMembersPage() {
                                         <>
                                             <ArrowRightLeft size={13} />
                                             Transfer Member
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+            {/* Add Member Modal */}
+            {showAddModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+                            <div className="flex items-center gap-2">
+                                <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                                    <Plus size={16} />
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-bold text-gray-900">Add New Member</h3>
+                                    <p className="text-[11px] text-gray-500">
+                                        Enter member details to add to the directory
+                                    </p>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowAddModal(false)}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+
+                        <form
+                            onSubmit={async (e) => {
+                                e.preventDefault();
+                                if (!addForm.name.trim()) return;
+                                setAddingMember(true);
+                                try {
+                                    const res = await fetch("/api/admin/members", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify(addForm),
+                                    });
+                                    const data = await res.json();
+                                    if (!res.ok) {
+                                        throw new Error(data.error || "Failed to add member");
+                                    }
+                                    setShowAddModal(false);
+                                    setAddSectorId("");
+                                    setAddForm({
+                                        slNo: "",
+                                        name: "",
+                                        mobile: "",
+                                        dob: "",
+                                        age: "",
+                                        sector: "",
+                                        unit: "",
+                                        educationType: "",
+                                        course: "",
+                                        institution: "",
+                                        job: "",
+                                        jobLocation: "",
+                                        jobPlace: "",
+                                    });
+                                    await fetchMembers();
+                                } catch (err: any) {
+                                    alert(err.message || "Error adding member");
+                                } finally {
+                                    setAddingMember(false);
+                                }
+                            }}
+                            className="p-5 space-y-4 text-xs"
+                        >
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Full Name *</label>
+                                    <input
+                                        type="text"
+                                        required
+                                        value={addForm.name}
+                                        onChange={(e) => setAddForm({ ...addForm, name: e.target.value })}
+                                        placeholder="Enter full name"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Mobile Number</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.mobile}
+                                        onChange={(e) => setAddForm({ ...addForm, mobile: e.target.value })}
+                                        placeholder="10-digit mobile"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Sector</label>
+                                    <select
+                                        value={addSectorId}
+                                        onChange={(e) => {
+                                            const secId = e.target.value;
+                                            setAddSectorId(secId);
+                                            const secObj = entitiesSectors.find((s) => s.id === secId);
+                                            setAddForm({
+                                                ...addForm,
+                                                sector: secObj?.name || "",
+                                                unit: "",
+                                            });
+                                        }}
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-black cursor-pointer"
+                                    >
+                                        <option value="">-- Select Sector --</option>
+                                        {entitiesSectors.map((s) => (
+                                            <option key={s.id} value={s.id}>
+                                                {s.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Unit</label>
+                                    <select
+                                        disabled={!addSectorId}
+                                        value={addForm.unit}
+                                        onChange={(e) => setAddForm({ ...addForm, unit: e.target.value })}
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm bg-white focus:outline-none focus:border-black cursor-pointer disabled:bg-gray-50 disabled:text-gray-400"
+                                    >
+                                        <option value="">-- Select Unit --</option>
+                                        {(
+                                            entitiesSectors.find((s) => s.id === addSectorId)?.units || []
+                                        ).map((u) => (
+                                            <option key={u.id} value={u.name}>
+                                                {u.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Sl.No</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.slNo}
+                                        onChange={(e) => setAddForm({ ...addForm, slNo: e.target.value })}
+                                        placeholder="Optional"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">DOB</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.dob}
+                                        onChange={(e) => setAddForm({ ...addForm, dob: e.target.value })}
+                                        placeholder="DD/MM/YYYY"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Age</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.age}
+                                        onChange={(e) => setAddForm({ ...addForm, age: e.target.value })}
+                                        placeholder="Optional"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Education Type</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.educationType}
+                                        onChange={(e) => setAddForm({ ...addForm, educationType: e.target.value })}
+                                        placeholder="Optional"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Course</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.course}
+                                        onChange={(e) => setAddForm({ ...addForm, course: e.target.value })}
+                                        placeholder="Optional"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Institution</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.institution}
+                                        onChange={(e) => setAddForm({ ...addForm, institution: e.target.value })}
+                                        placeholder="Optional"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Job</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.job}
+                                        onChange={(e) => setAddForm({ ...addForm, job: e.target.value })}
+                                        placeholder="Optional"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block font-bold text-gray-700 mb-1">Job Location</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.jobLocation}
+                                        onChange={(e) => setAddForm({ ...addForm, jobLocation: e.target.value })}
+                                        placeholder="Optional"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <label className="block font-bold text-gray-700 mb-1">Job Place</label>
+                                    <input
+                                        type="text"
+                                        value={addForm.jobPlace}
+                                        onChange={(e) => setAddForm({ ...addForm, jobPlace: e.target.value })}
+                                        placeholder="Optional"
+                                        className="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-black"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="flex items-center justify-end gap-2 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowAddModal(false)}
+                                    disabled={addingMember}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={addingMember || !addForm.name.trim()}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black text-white text-xs font-bold hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
+                                >
+                                    {addingMember ? (
+                                        <>
+                                            <Loader2 size={13} className="animate-spin" />
+                                            Adding...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Plus size={13} />
+                                            Add Member
                                         </>
                                     )}
                                 </button>

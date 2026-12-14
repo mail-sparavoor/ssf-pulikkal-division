@@ -89,6 +89,46 @@ export async function GET(request: NextRequest) {
     }
 }
 
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json();
+        const name = typeof body?.name === "string" ? body.name.trim() : "";
+
+        if (!name) {
+            return NextResponse.json({ error: "Name is required" }, { status: 400 });
+        }
+
+        const clean = (val: unknown) =>
+            typeof val === "string" && val.trim() ? val.trim() : null;
+
+        const member = await prisma.member.create({
+            data: {
+                name,
+                slNo: clean(body?.slNo),
+                mobile: clean(body?.mobile),
+                dob: clean(body?.dob),
+                age: clean(body?.age),
+                sector: clean(body?.sector),
+                unit: clean(body?.unit),
+                educationType: clean(body?.educationType),
+                course: clean(body?.course),
+                institution: clean(body?.institution),
+                job: clean(body?.job),
+                jobLocation: clean(body?.jobLocation),
+                jobPlace: clean(body?.jobPlace),
+            },
+        });
+
+        return NextResponse.json({ success: true, member }, { status: 201 });
+    } catch (error: any) {
+        console.error("Failed to create member:", error);
+        return NextResponse.json(
+            { error: error?.message || "Failed to create member" },
+            { status: 500 }
+        );
+    }
+}
+
 export async function DELETE(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url);
