@@ -784,46 +784,24 @@ export default function AdminCouncillorsPage() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-                    <button
-                        onClick={() => setSelectedSector("ALL")}
-                        className={cn(
-                            "px-4 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap border shrink-0",
-                            selectedSector === "ALL"
-                                ? "bg-black text-white border-black shadow-sm"
-                                : "bg-white text-gray-600 border-gray-200 hover:border-black"
-                        )}
+                <div>
+                    <select
+                        value={selectedSector}
+                        onChange={(e) => setSelectedSector(e.target.value)}
+                        className="w-full sm:w-80 border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm font-semibold bg-white text-gray-800 focus:outline-none focus:border-black cursor-pointer"
                     >
-                        All Sectors ({stats.total})
-                    </button>
-
-                    {existingSectors.map((secName) => {
-                        const s = stats.sectors.find((item) => item.name.toLowerCase() === secName.toLowerCase());
-                        return (
-                            <button
-                                key={secName}
-                                onClick={() => setSelectedSector(secName)}
-                                className={cn(
-                                    "px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap border flex items-center gap-2 shrink-0 cursor-pointer",
-                                    selectedSector === secName
-                                        ? "bg-black text-white border-black shadow-sm"
-                                        : "bg-white text-gray-600 border-gray-200 hover:border-black"
-                                )}
-                            >
-                                <span>{secName}</span>
-                                <span
-                                    className={cn(
-                                        "px-1.5 py-0.2 rounded text-[10px] font-bold",
-                                        selectedSector === secName
-                                            ? "bg-white/20 text-white"
-                                            : "bg-gray-100 text-gray-600"
-                                    )}
-                                >
-                                    {s ? `${s.admitted}/${s.total}` : "0"}
-                                </span>
-                            </button>
-                        );
-                    })}
+                        <option value="ALL">All Sectors ({stats.total})</option>
+                        {existingSectors.map((secName) => {
+                            const s = stats.sectors.find(
+                                (item) => item.name.toLowerCase() === secName.toLowerCase()
+                            );
+                            return (
+                                <option key={secName} value={secName}>
+                                    {secName} ({s ? `${s.admitted}/${s.total}` : "0"})
+                                </option>
+                            );
+                        })}
+                    </select>
                 </div>
             </div>
 
