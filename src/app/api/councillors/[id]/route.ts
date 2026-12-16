@@ -85,7 +85,7 @@ export async function PUT(
                 ...(canonicalSector && { sector: canonicalSector }),
                 ...(canonicalUnit && { unit: canonicalUnit }),
                 designation: designation !== undefined ? designation?.trim() || null : undefined,
-                ...(councillorType && ["NEW", "OLD", "BOTH"].includes(String(councillorType).toUpperCase())
+                ...(councillorType && ["NEW", "OLD"].includes(String(councillorType).toUpperCase())
                     ? { councillorType: String(councillorType).toUpperCase() }
                     : {}),
                 notes: notes !== undefined ? notes?.trim() || null : undefined,

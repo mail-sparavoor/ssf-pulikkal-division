@@ -182,7 +182,7 @@ export async function POST(request: NextRequest) {
             }
         }
 
-        const validTypes = ["NEW", "OLD", "BOTH"];
+        const validTypes = ["NEW", "OLD"];
         const resolvedType =
             typeof councillorType === "string" && validTypes.includes(councillorType.toUpperCase())
                 ? councillorType.toUpperCase()

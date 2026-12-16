@@ -39,7 +39,7 @@ interface Councillor {
     sector: string;
     unit: string;
     designation?: string | null;
-    councillorType?: "NEW" | "OLD" | "BOTH";
+    councillorType?: "NEW" | "OLD";
     isAdmitted: boolean;
     admittedAt?: string | null;
     notes?: string | null;
@@ -76,7 +76,7 @@ export default function AdminCouncillorsPage() {
     const [selectedSector, setSelectedSector] = useState<string>("ALL");
     const [copiedList, setCopiedList] = useState(false);
     const [statusFilter, setStatusFilter] = useState<"ALL" | "ADMITTED" | "PENDING">("ALL");
-    const [typeFilter, setTypeFilter] = useState<"ALL" | "NEW" | "OLD" | "BOTH">("ALL");
+    const [typeFilter, setTypeFilter] = useState<"ALL" | "NEW" | "OLD">("ALL");
     const [searchQuery, setSearchQuery] = useState<string>("");
 
     // Quick Admit
@@ -134,7 +134,7 @@ export default function AdminCouncillorsPage() {
         sector: "",
         unit: "",
         designation: "",
-        councillorType: "NEW" as "NEW" | "OLD" | "BOTH",
+        councillorType: "NEW" as "NEW" | "OLD",
         notes: "",
     });
     const [formLoading, setFormLoading] = useState(false);
@@ -846,7 +846,7 @@ export default function AdminCouncillorsPage() {
 
                     <span className="h-5 w-px bg-gray-200 mx-1 hidden sm:inline-block" />
 
-                    {(["ALL", "NEW", "OLD", "BOTH"] as const).map((tp) => (
+                    {(["ALL", "NEW", "OLD"] as const).map((tp) => (
                         <button
                             key={tp}
                             onClick={() => setTypeFilter(tp)}
@@ -855,16 +855,13 @@ export default function AdminCouncillorsPage() {
                                 typeFilter === tp
                                     ? tp === "OLD"
                                         ? "bg-amber-600 text-white"
-                                        : tp === "BOTH"
-                                            ? "bg-purple-600 text-white"
-                                            : "bg-black text-white"
+                                        : "bg-black text-white"
                                     : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                             )}
                         >
                             {tp === "ALL" && "All Types"}
                             {tp === "NEW" && "New"}
                             {tp === "OLD" && "Old"}
-                            {tp === "BOTH" && "Old & New"}
                         </button>
                     ))}
                 </div>
@@ -930,11 +927,6 @@ export default function AdminCouncillorsPage() {
                                                     {c.councillorType === "OLD" && (
                                                         <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-200">
                                                             Old
-                                                        </span>
-                                                    )}
-                                                    {c.councillorType === "BOTH" && (
-                                                        <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-purple-100 text-purple-800 border border-purple-200">
-                                                            Old &amp; New
                                                         </span>
                                                     )}
                                                     {(!c.councillorType || c.councillorType === "NEW") && (
@@ -1339,14 +1331,13 @@ export default function AdminCouncillorsPage() {
                                     onChange={(e) =>
                                         setForm({
                                             ...form,
-                                            councillorType: e.target.value as "NEW" | "OLD" | "BOTH",
+                                            councillorType: e.target.value as "NEW" | "OLD",
                                         })
                                     }
                                     className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer"
                                 >
                                     <option value="NEW">New Councillor</option>
                                     <option value="OLD">Old Councillor</option>
-                                    <option value="BOTH">Both (Old &amp; New)</option>
                                 </select>
                             </div>
 

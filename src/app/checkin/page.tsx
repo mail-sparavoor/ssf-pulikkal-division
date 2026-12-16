@@ -23,7 +23,7 @@ interface AdmittedCouncillor {
     sector: string;
     unit: string;
     designation?: string | null;
-    councillorType?: "NEW" | "OLD" | "BOTH";
+    councillorType?: "NEW" | "OLD";
     isAdmitted: boolean;
     admittedAt?: string | null;
 }
@@ -153,13 +153,6 @@ export default function CheckInPage() {
             return (
                 <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">
                     Old Councillor
-                </span>
-            );
-        }
-        if (type === "BOTH") {
-            return (
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold uppercase bg-purple-100 text-purple-800 border border-purple-300">
-                    Old &amp; New Councillor
                 </span>
             );
         }
