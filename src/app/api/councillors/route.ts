@@ -60,13 +60,7 @@ export async function GET(request: NextRequest) {
         }
 
         if (typeFilter && typeFilter !== "ALL") {
-            if (typeFilter === "OLD") {
-                filtered = filtered.filter((c) => c.councillorType === "OLD" || c.councillorType === "BOTH");
-            } else if (typeFilter === "NEW") {
-                filtered = filtered.filter((c) => c.councillorType === "NEW" || c.councillorType === "BOTH");
-            } else if (typeFilter === "BOTH") {
-                filtered = filtered.filter((c) => c.councillorType === "BOTH");
-            }
+            filtered = filtered.filter((c) => c.councillorType === typeFilter);
         }
 
         if (search && search.trim()) {
