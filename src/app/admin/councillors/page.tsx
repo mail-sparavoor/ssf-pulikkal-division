@@ -786,6 +786,7 @@ export default function AdminCouncillorsPage() {
                                         <div class="col-council"><span class="c-left"></span><span class="c-right"></span></div>
                                         <div class="col-council"><span class="c-left"></span><span class="c-right"></span></div>
                                         <div class="col-council"><span class="c-left"></span><span class="c-right"></span></div>
+                                        <div class="col-council"><span class="c-left"></span><span class="c-right"></span></div>
                                     </div>`
                                     )
                                     .join("");
@@ -795,11 +796,14 @@ export default function AdminCouncillorsPage() {
 <head>
 <meta charset="utf-8" />
 <title>Councillors Attendance - ${sectorLabel}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   @page { size: A4 landscape; margin: 10mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: #111;
     background: #fff;
     padding: 16px;
@@ -817,21 +821,22 @@ export default function AdminCouncillorsPage() {
     margin-bottom: 14px;
   }
   .header h1 {
-    font-size: 26px;
-    font-weight: 400;
-    letter-spacing: -0.3px;
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
   }
   .sector-pill {
     background: #fff;
     color: #000;
     border-radius: 999px;
-    padding: 8px 28px;
-    font-size: 14px;
+    padding: 8px 26px;
+    font-size: 13px;
     font-weight: 700;
+    letter-spacing: 0.2px;
   }
   .table-head, .row {
     display: grid;
-    grid-template-columns: 44px 1fr 125px 125px 125px 125px;
+    grid-template-columns: 40px 1fr repeat(5, 112px);
     border: 1px solid #888;
     border-radius: 6px;
     margin-bottom: 6px;
@@ -902,6 +907,7 @@ export default function AdminCouncillorsPage() {
     <div class="col-council"><span class="c-left">Council 02</span><span class="c-right">&#8377; 20</span></div>
     <div class="col-council"><span class="c-left">Council 03</span><span class="c-right">&#8377; 20</span></div>
     <div class="col-council"><span class="c-left">Council 04</span><span class="c-right">&#8377; 20</span></div>
+    <div class="col-council"><span class="c-left">Council 05</span><span class="c-right">&#8377; 20</span></div>
   </div>
   ${rowsHtml}
   <script>
