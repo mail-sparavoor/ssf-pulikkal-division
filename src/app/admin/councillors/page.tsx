@@ -768,6 +768,167 @@ export default function AdminCouncillorsPage() {
                             type="button"
                             disabled={councillors.length === 0}
                             onClick={() => {
+                                const sectorLabel =
+                                    selectedSector === "ALL" ? "All Sectors" : selectedSector;
+                                const typeLabel =
+                                    typeFilter === "ALL"
+                                        ? ""
+                                        : typeFilter === "NEW"
+                                          ? " • New"
+                                          : " • Old";
+                                const rowsHtml = councillors
+                                    .map(
+                                        (c, idx) => `
+                                    <div class="row">
+                                        <div class="col-no">${idx + 1}</div>
+                                        <div class="col-name">${String(c.name || "").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>
+                                        <div class="col-council"><span class="c-left"></span><span class="c-right"></span></div>
+                                        <div class="col-council"><span class="c-left"></span><span class="c-right"></span></div>
+                                        <div class="col-council"><span class="c-left"></span><span class="c-right"></span></div>
+                                        <div class="col-council"><span class="c-left"></span><span class="c-right"></span></div>
+                                    </div>`
+                                    )
+                                    .join("");
+
+                                const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Councillors Attendance - ${sectorLabel}</title>
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #111;
+    background: #fff;
+    padding: 16px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .header {
+    background: #000;
+    color: #fff;
+    border-radius: 14px;
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+  }
+  .sector-pill {
+    background: #fff;
+    color: #000;
+    border-radius: 999px;
+    padding: 8px 28px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .table-head, .row {
+    display: grid;
+    grid-template-columns: 44px 1fr 125px 125px 125px 125px;
+    border: 1px solid #888;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    overflow: hidden;
+    page-break-inside: avoid;
+  }
+  .table-head {
+    background: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .table-head > div, .row > div {
+    padding: 7px 8px;
+    border-right: 1px solid #888;
+    display: flex;
+    align-items: center;
+  }
+  .table-head > div:last-child, .row > div:last-child {
+    border-right: none;
+  }
+  .col-no {
+    justify-content: center;
+    font-size: 12px;
+  }
+  .col-name {
+    font-size: 12px;
+    font-weight: 600;
+    padding-left: 12px !important;
+  }
+  .table-head .col-name {
+    justify-content: center;
+    font-weight: 500;
+  }
+  .col-council {
+    padding: 0 !important;
+    display: grid !important;
+    grid-template-columns: 1fr 44px;
+    height: 100%;
+    min-height: 28px;
+  }
+  .col-council .c-left {
+    border-right: 1px solid #888;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+  .col-council .c-right {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Councillors Attendance</h1>
+    <div class="sector-pill">${sectorLabel}${typeLabel}</div>
+  </div>
+  <div class="table-head">
+    <div class="col-no">No.</div>
+    <div class="col-name">Name</div>
+    <div class="col-council"><span class="c-left">Council 01</span><span class="c-right">&#8377; 20</span></div>
+    <div class="col-council"><span class="c-left">Council 02</span><span class="c-right">&#8377; 20</span></div>
+    <div class="col-council"><span class="c-left">Council 03</span><span class="c-right">&#8377; 20</span></div>
+    <div class="col-council"><span class="c-left">Council 04</span><span class="c-right">&#8377; 20</span></div>
+  </div>
+  ${rowsHtml}
+  <script>
+    window.onload = function() { setTimeout(function() { window.print(); }, 250); };
+  </script>
+</body>
+</html>`;
+
+                                const win = window.open("", "_blank");
+                                if (win) {
+                                    win.document.open();
+                                    win.document.write(html);
+                                    win.document.close();
+                                } else {
+                                    alert("Please allow pop-ups to download/print the attendance form.");
+                                }
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 disabled:opacity-40 cursor-pointer transition-colors"
+                            title="Download / Print Attendance Form (PDF)"
+                        >
+                            <Download size={13} />
+                            <span>Attendance Form</span>
+                        </button>
+                        <button
+                            type="button"
+                            disabled={councillors.length === 0}
+                            onClick={() => {
                                 const header = `*${selectedSector === "ALL" ? "All Sectors" : `${selectedSector} Sector`} Councillors (${councillors.length})*`;
                                 const lines = councillors.map(
                                     (c, idx) => `${idx + 1}. ${c.name} - ${c.mobile}`
