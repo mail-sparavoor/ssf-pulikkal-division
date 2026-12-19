@@ -59,6 +59,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         { name: "Payasam Challenge", href: "/admin/payasam-challenge", icon: <Droplets size={18} /> },
         { name: "Campaigns & Portal", href: "/admin/campaigns", icon: <Layers size={18} /> },
         { name: "Students Council", href: "/admin/councillors", icon: <Ticket size={18} /> },
+        { name: "Committee", href: "/admin/committee", icon: <Users size={18} /> },
         { name: "Gallery", href: "/admin/gallery", icon: <ImageIcon size={18} /> },
         { name: "Section Editor", href: "/admin/settings", icon: <Settings size={18} /> },
     ];

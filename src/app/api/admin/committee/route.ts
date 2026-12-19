@@ -1,0 +1,129 @@
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+
+export const dynamic = "force-dynamic";
+
+function isSecretariatDesignation(designation: string): boolean {
+    return designation.trim().toLowerCase() === "secretariat member";
+}
+
+export async function GET(request: NextRequest) {
+    try {
+        const { searchParams } = new URL(request.url);
+        const committeeType = (searchParams.get("committeeType") || "ALL").toUpperCase();
+        const sector = (searchParams.get("sector") || "").trim();
+        const unit = (searchParams.get("unit") || "").trim();
+        const search = (searchParams.get("search") || "").trim().toLowerCase();
+
+        const where: any = {};
+        if (committeeType === "SECTOR" || committeeType === "UNIT") {
+            where.committeeType = committeeType;
+        }
+        if (sector && sector !== "ALL") {
+            where.sector = sector;
+        }
+        if (unit && unit !== "ALL") {
+            where.unit = unit;
+        }
+
+        let members = await prisma.committeeMember.findMany({
+            where,
+            orderBy: [{ sector: "asc" }, { unit: "asc" }, { createdAt: "asc" }],
+        });
+
+        if (search) {
+            members = members.filter(
+                (m) =>
+                    m.name.toLowerCase().includes(search) ||
+                    m.mobile.toLowerCase().includes(search) ||
+                    m.sector.toLowerCase().includes(search) ||
+                    (m.unit && m.unit.toLowerCase().includes(search)) ||
+                    m.designation.toLowerCase().includes(search)
+            );
+        }
+
+        return NextResponse.json({ members });
+    } catch (error: any) {
+        console.error("Failed to fetch committee members:", error);
+        return NextResponse.json(
+            { error: error?.message || "Failed to fetch committee members" },
+            { status: 500 }
+        );
+    }
+}
+
+export async function POST(request: NextRequest) {
+    try {
+        const body = await request.json();
+        const committeeType =
+            typeof body?.committeeType === "string" &&
+            body.committeeType.toUpperCase() === "UNIT"
+                ? "UNIT"
+                : "SECTOR";
+        const name = typeof body?.name === "string" ? body.name.trim() : "";
+        const mobile = typeof body?.mobile === "string" ? body.mobile.trim() : "";
+        const sector = typeof body?.sector === "string" ? body.sector.trim() : "";
+        const unit =
+            committeeType === "UNIT" && typeof body?.unit === "string"
+                ? body.unit.trim() || null
+                : null;
+        const designation =
+            typeof body?.designation === "string" ? body.designation.trim() : "";
+
+        if (!name || !mobile || !sector || !designation) {
+            return NextResponse.json(
+                { error: "Name, Mobile Number, Sector, and Designation are required" },
+                { status: 400 }
+            );
+        }
+        if (committeeType === "UNIT" && !unit) {
+            return NextResponse.json(
+                { error: "Unit is required for Unit Committee" },
+                { status: 400 }
+            );
+        }
+
+        // Enforce max 3 Secretariat Members per Sector / Unit
+        if (isSecretariatDesignation(designation)) {
+            const existingSecretariat = await prisma.committeeMember.count({
+                where: {
+                    committeeType,
+                    sector,
+                    ...(committeeType === "UNIT" ? { unit } : {}),
+                    designation: "Secretariat Member",
+                },
+            });
+            if (existingSecretariat >= 3) {
+                return NextResponse.json(
+                    {
+                        error: `Maximum 3 Secretariat Members allowed for ${
+                            committeeType === "UNIT" ? `${unit} (${sector})` : `${sector} Sector`
+                        }.`,
+                    },
+                    { status: 400 }
+                );
+            }
+        }
+
+        const member = await prisma.committeeMember.create({
+            data: {
+                committeeType,
+                name,
+                mobile,
+                sector,
+                unit,
+                designation: isSecretariatDesignation(designation)
+                    ? "Secretariat Member"
+                    : designation,
+            },
+        });
+
+        return NextResponse.json({ success: true, member }, { status: 201 });
+    } catch (error: any) {
+        console.error("Failed to create committee member:", error);
+        return NextResponse.json(
+            { error: error?.message || "Failed to create committee member" },
+            { status: 500 }
+        );
+    }
+}
