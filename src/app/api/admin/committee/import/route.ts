@@ -50,24 +50,28 @@ export async function POST(request: NextRequest) {
                 continue;
             }
 
-            if (isSecretariatDesignation(designation)) {
-                const count = await prisma.committeeMember.count({
-                    where: {
-                        committeeType,
-                        sector,
-                        ...(committeeType === "UNIT" ? { unit } : {}),
-                        designation: "Secretariat Member",
-                    },
-                });
-                if (count >= 3) {
-                    skipped++;
-                    errors.push(
-                        `Row ${i + 1} (${name}): Max 3 Secretariat Members reached for ${
-                            committeeType === "UNIT" ? `${unit} (${sector})` : sector
-                        }`
-                    );
-                    continue;
-                }
+            const normalizedDesig = isSecretariatDesignation(designation)
+                ? "Secretariat Member"
+                : designation;
+            const maxAllowed = isSecretariatDesignation(designation) ? 3 : 1;
+            const count = await prisma.committeeMember.count({
+                where: {
+                    committeeType,
+                    sector,
+                    ...(committeeType === "UNIT" ? { unit } : {}),
+                    designation: normalizedDesig,
+                },
+            });
+            if (count >= maxAllowed) {
+                skipped++;
+                errors.push(
+                    `Row ${i + 1} (${name}): Max ${maxAllowed} ${normalizedDesig}${
+                        maxAllowed > 1 ? "s" : ""
+                    } reached for ${
+                        committeeType === "UNIT" ? `${unit} (${sector})` : sector
+                    }`
+                );
+                continue;
             }
 
             await prisma.committeeMember.create({

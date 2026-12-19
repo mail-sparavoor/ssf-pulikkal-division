@@ -53,26 +53,30 @@ export async function PUT(
             );
         }
 
-        if (isSecretariatDesignation(designation)) {
-            const existingSecretariat = await prisma.committeeMember.count({
-                where: {
-                    id: { not: id },
-                    committeeType,
-                    sector,
-                    ...(committeeType === "UNIT" ? { unit } : {}),
-                    designation: "Secretariat Member",
+        const normalizedDesig = isSecretariatDesignation(designation)
+            ? "Secretariat Member"
+            : designation;
+        const maxAllowed = isSecretariatDesignation(designation) ? 3 : 1;
+        const existingCount = await prisma.committeeMember.count({
+            where: {
+                id: { not: id },
+                committeeType,
+                sector,
+                ...(committeeType === "UNIT" ? { unit } : {}),
+                designation: normalizedDesig,
+            },
+        });
+        if (existingCount >= maxAllowed) {
+            return NextResponse.json(
+                {
+                    error: `Maximum ${maxAllowed} ${normalizedDesig}${
+                        maxAllowed > 1 ? "s" : ""
+                    } allowed for ${
+                        committeeType === "UNIT" ? `${unit} (${sector})` : `${sector} Sector`
+                    }.`,
                 },
-            });
-            if (existingSecretariat >= 3) {
-                return NextResponse.json(
-                    {
-                        error: `Maximum 3 Secretariat Members allowed for ${
-                            committeeType === "UNIT" ? `${unit} (${sector})` : `${sector} Sector`
-                        }.`,
-                    },
-                    { status: 400 }
-                );
-            }
+                { status: 400 }
+            );
         }
 
         const updated = await prisma.committeeMember.update({

@@ -14,6 +14,9 @@ import {
     Phone,
     MapPin,
     ShieldCheck,
+    Copy,
+    Check,
+    Share2,
 } from "lucide-react";
 
 interface CommitteeMember {
@@ -34,13 +37,13 @@ interface EntitySector {
 }
 
 const PRESET_DESIGNATIONS = [
-    "President",
-    "General Secretary",
-    "Treasurer",
-    "Vice President",
-    "Joint Secretary",
+    "QD",
+    "GD",
+    "Smile",
+    "Wefi",
+    "Smart",
+    "PR (PR and Kalalayam)",
     "Secretariat Member",
-    "Executive Member",
 ];
 
 export default function AdminCommitteePage() {
@@ -49,7 +52,9 @@ export default function AdminCommitteePage() {
     const [loading, setLoading] = useState(true);
     const [sectorFilter, setSectorFilter] = useState("ALL");
     const [unitFilter, setUnitFilter] = useState("ALL");
+    const [designationFilter, setDesignationFilter] = useState("ALL");
     const [search, setSearch] = useState("");
+    const [copiedList, setCopiedList] = useState(false);
 
     const [entitiesSectors, setEntitiesSectors] = useState<EntitySector[]>([]);
 
@@ -102,6 +107,7 @@ export default function AdminCommitteePage() {
             params.set("committeeType", activeTab);
             if (sectorFilter !== "ALL") params.set("sector", sectorFilter);
             if (activeTab === "UNIT" && unitFilter !== "ALL") params.set("unit", unitFilter);
+            if (designationFilter !== "ALL") params.set("designation", designationFilter);
             if (search.trim()) params.set("search", search.trim());
 
             const res = await fetch(`/api/admin/committee?${params.toString()}`);
@@ -112,7 +118,7 @@ export default function AdminCommitteePage() {
         } finally {
             setLoading(false);
         }
-    }, [activeTab, sectorFilter, unitFilter, search]);
+    }, [activeTab, sectorFilter, unitFilter, designationFilter, search]);
 
     useEffect(() => {
         fetchCommittee();
@@ -404,6 +410,82 @@ export default function AdminCommitteePage() {
                         ))}
                     </select>
                 )}
+
+                <select
+                    value={designationFilter}
+                    onChange={(e) => setDesignationFilter(e.target.value)}
+                    className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-black cursor-pointer"
+                >
+                    <option value="ALL">All Designations</option>
+                    {PRESET_DESIGNATIONS.map((d) => (
+                        <option key={d} value={d}>
+                            {d}
+                        </option>
+                    ))}
+                </select>
+
+                <button
+                    type="button"
+                    disabled={members.length === 0}
+                    onClick={async () => {
+                        const parts = [
+                            activeTab === "UNIT" ? "Unit Committee" : "Sector Committee",
+                            sectorFilter !== "ALL" ? sectorFilter : null,
+                            activeTab === "UNIT" && unitFilter !== "ALL" ? unitFilter : null,
+                            designationFilter !== "ALL" ? designationFilter : null,
+                        ].filter(Boolean);
+                        const header = `*${parts.join(" • ")} (${members.length})*`;
+                        const lines = members.map((m, idx) => `${idx + 1}. ${m.name} - ${m.mobile}`);
+                        const text = `${header}\n\n${lines.join("\n")}`;
+                        try {
+                            await navigator.clipboard.writeText(text);
+                            setCopiedList(true);
+                            setTimeout(() => setCopiedList(false), 2500);
+                        } catch {
+                            alert("Failed to copy to clipboard");
+                        }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 disabled:opacity-40 cursor-pointer transition-colors"
+                    title="Copy Name & Mobile list"
+                >
+                    {copiedList ? (
+                        <>
+                            <Check size={13} className="text-emerald-600" />
+                            <span className="text-emerald-700">Copied!</span>
+                        </>
+                    ) : (
+                        <>
+                            <Copy size={13} />
+                            <span>Copy List</span>
+                        </>
+                    )}
+                </button>
+
+                <button
+                    type="button"
+                    disabled={members.length === 0}
+                    onClick={() => {
+                        const parts = [
+                            activeTab === "UNIT" ? "Unit Committee" : "Sector Committee",
+                            sectorFilter !== "ALL" ? sectorFilter : null,
+                            activeTab === "UNIT" && unitFilter !== "ALL" ? unitFilter : null,
+                            designationFilter !== "ALL" ? designationFilter : null,
+                        ].filter(Boolean);
+                        const header = `*${parts.join(" • ")} (${members.length})*`;
+                        const lines = members.map((m, idx) => `${idx + 1}. ${m.name} - ${m.mobile}`);
+                        const text = `${header}\n\n${lines.join("\n")}`;
+                        window.open(
+                            `https://wa.me/?text=${encodeURIComponent(text)}`,
+                            "_blank",
+                            "noopener,noreferrer"
+                        );
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer transition-colors"
+                    title="Send list on WhatsApp"
+                >
+                    <Share2 size={13} />
+                    <span>WhatsApp</span>
+                </button>
             </div>
 
             {/* Table */}
