@@ -56,6 +56,8 @@ export default function AdminCommitteePage() {
     const [designationFilter, setDesignationFilter] = useState("ALL");
     const [search, setSearch] = useState("");
     const [copiedList, setCopiedList] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<string[]>([]);
+    const [bulkDeleting, setBulkDeleting] = useState(false);
 
     const [entitiesSectors, setEntitiesSectors] = useState<EntitySector[]>([]);
 
@@ -114,6 +116,7 @@ export default function AdminCommitteePage() {
             const res = await fetch(`/api/admin/committee?${params.toString()}`);
             const data = await res.json();
             setMembers(data.members || []);
+            setSelectedIds([]);
         } catch {
             // ignore
         } finally {
@@ -516,6 +519,45 @@ export default function AdminCommitteePage() {
                     <Share2 size={13} />
                     <span>WhatsApp</span>
                 </button>
+
+                {selectedIds.length > 0 && (
+                    <button
+                        type="button"
+                        disabled={bulkDeleting}
+                        onClick={async () => {
+                            if (!confirm(`Delete ${selectedIds.length} selected committee member(s)?`)) {
+                                return;
+                            }
+                            setBulkDeleting(true);
+                            try {
+                                const res = await fetch("/api/admin/committee", {
+                                    method: "DELETE",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ ids: selectedIds }),
+                                });
+                                if (res.ok) {
+                                    setSelectedIds([]);
+                                    await fetchCommittee();
+                                } else {
+                                    const d = await res.json();
+                                    alert(d.error || "Failed to delete selected");
+                                }
+                            } catch {
+                                alert("Failed to delete selected");
+                            } finally {
+                                setBulkDeleting(false);
+                            }
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer transition-colors"
+                    >
+                        {bulkDeleting ? (
+                            <Loader2 size={13} className="animate-spin" />
+                        ) : (
+                            <Trash2 size={13} />
+                        )}
+                        <span>Delete Selected ({selectedIds.length})</span>
+                    </button>
+                )}
             </div>
 
             {/* Table */}
@@ -524,6 +566,23 @@ export default function AdminCommitteePage() {
                     <table className="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr className="bg-gray-50 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-500">
+                                <th className="py-3 px-4 w-10">
+                                    <input
+                                        type="checkbox"
+                                        checked={
+                                            members.length > 0 &&
+                                            selectedIds.length === members.length
+                                        }
+                                        onChange={(e) => {
+                                            if (e.target.checked) {
+                                                setSelectedIds(members.map((m) => m.id));
+                                            } else {
+                                                setSelectedIds([]);
+                                            }
+                                        }}
+                                        className="rounded border-gray-300 cursor-pointer"
+                                    />
+                                </th>
                                 <th className="py-3 px-4">#</th>
                                 <th className="py-3 px-4">Name</th>
                                 <th className="py-3 px-4">Mobile Number</th>
@@ -537,7 +596,7 @@ export default function AdminCommitteePage() {
                             {loading ? (
                                 <tr>
                                     <td
-                                        colSpan={activeTab === "UNIT" ? 7 : 6}
+                                        colSpan={activeTab === "UNIT" ? 8 : 7}
                                         className="py-12 text-center text-gray-400"
                                     >
                                         <Loader2 size={20} className="animate-spin mx-auto mb-2" />
@@ -547,7 +606,7 @@ export default function AdminCommitteePage() {
                             ) : members.length === 0 ? (
                                 <tr>
                                     <td
-                                        colSpan={activeTab === "UNIT" ? 7 : 6}
+                                        colSpan={activeTab === "UNIT" ? 8 : 7}
                                         className="py-12 text-center text-gray-400"
                                     >
                                         <Users size={24} className="mx-auto mb-2 text-gray-300" />
@@ -557,6 +616,22 @@ export default function AdminCommitteePage() {
                             ) : (
                                 members.map((m, idx) => (
                                     <tr key={m.id} className="hover:bg-gray-50/70 transition-colors">
+                                        <td className="py-3 px-4">
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedIds.includes(m.id)}
+                                                onChange={(e) => {
+                                                    if (e.target.checked) {
+                                                        setSelectedIds((prev) => [...prev, m.id]);
+                                                    } else {
+                                                        setSelectedIds((prev) =>
+                                                            prev.filter((id) => id !== m.id)
+                                                        );
+                                                    }
+                                                }}
+                                                className="rounded border-gray-300 cursor-pointer"
+                                            />
+                                        </td>
                                         <td className="py-3 px-4 text-gray-400 font-mono">
                                             {idx + 1}
                                         </td>

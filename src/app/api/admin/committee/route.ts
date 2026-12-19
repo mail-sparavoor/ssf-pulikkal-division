@@ -147,3 +147,28 @@ export async function POST(request: NextRequest) {
         );
     }
 }
+
+export async function DELETE(request: NextRequest) {
+    try {
+        const body = await request.json();
+        const ids = Array.isArray(body?.ids)
+            ? body.ids.filter((id: unknown) => typeof id === "string" && id.trim())
+            : [];
+
+        if (ids.length === 0) {
+            return NextResponse.json({ error: "No IDs provided" }, { status: 400 });
+        }
+
+        const res = await prisma.committeeMember.deleteMany({
+            where: { id: { in: ids } },
+        });
+
+        return NextResponse.json({ success: true, deleted: res.count });
+    } catch (error: any) {
+        console.error("Failed to bulk delete committee members:", error);
+        return NextResponse.json(
+            { error: error?.message || "Failed to delete selected members" },
+            { status: 500 }
+        );
+    }
+}
