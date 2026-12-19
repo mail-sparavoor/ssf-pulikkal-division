@@ -265,6 +265,59 @@ export function PortalSidebar({ session }: PortalSidebarProps) {
                         </Link>
                     )}
 
+                    {session.type !== "UNIT" && (
+                        <>
+                            <Link
+                                href="/portal/members"
+                                onClick={() => setIsMobileOpen(false)}
+                                className={cn(
+                                    "flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group",
+                                    isActive("/portal/members")
+                                        ? "bg-[#ebf6ee] text-[#1b7a42] font-semibold shadow-2xs"
+                                        : "text-gray-600 hover:text-gray-950 hover:bg-gray-50"
+                                )}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <span className={cn(isActive("/portal/members") ? "text-[#1b7a42]" : "text-gray-500 group-hover:text-gray-800")}>
+                                        <Users size={19} />
+                                    </span>
+                                    <span>Members Directory</span>
+                                </div>
+                                <ChevronRight
+                                    size={15}
+                                    className={cn(
+                                        "transition-transform",
+                                        isActive("/portal/members") ? "text-[#1b7a42]" : "text-gray-300 group-hover:text-gray-500"
+                                    )}
+                                />
+                            </Link>
+                            <Link
+                                href="/portal/committee"
+                                onClick={() => setIsMobileOpen(false)}
+                                className={cn(
+                                    "flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all group",
+                                    isActive("/portal/committee")
+                                        ? "bg-[#ebf6ee] text-[#1b7a42] font-semibold shadow-2xs"
+                                        : "text-gray-600 hover:text-gray-950 hover:bg-gray-50"
+                                )}
+                            >
+                                <div className="flex items-center gap-3">
+                                    <span className={cn(isActive("/portal/committee") ? "text-[#1b7a42]" : "text-gray-500 group-hover:text-gray-800")}>
+                                        <Building2 size={19} />
+                                    </span>
+                                    <span>Committee</span>
+                                </div>
+                                <ChevronRight
+                                    size={15}
+                                    className={cn(
+                                        "transition-transform",
+                                        isActive("/portal/committee") ? "text-[#1b7a42]" : "text-gray-300 group-hover:text-gray-500"
+                                    )}
+                                />
+                            </Link>
+                        </>
+                    )}
+
                     {session.type === "DIVISION" && (
                         <>
                             <Link
