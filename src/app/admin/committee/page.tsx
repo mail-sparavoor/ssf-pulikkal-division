@@ -21,7 +21,7 @@ import {
 
 interface CommitteeMember {
     id: string;
-    committeeType: "SECTOR" | "UNIT";
+    committeeType: "DIVISION" | "SECTOR" | "UNIT";
     name: string;
     mobile: string;
     sector: string;
@@ -44,10 +44,11 @@ const PRESET_DESIGNATIONS = [
     "Smart",
     "PR (PR and Kalalayam)",
     "Secretariat Member",
+    "Executive Member",
 ];
 
 export default function AdminCommitteePage() {
-    const [activeTab, setActiveTab] = useState<"SECTOR" | "UNIT">("SECTOR");
+    const [activeTab, setActiveTab] = useState<"DIVISION" | "SECTOR" | "UNIT">("DIVISION");
     const [members, setMembers] = useState<CommitteeMember[]>([]);
     const [loading, setLoading] = useState(true);
     const [sectorFilter, setSectorFilter] = useState("ALL");
@@ -335,7 +336,22 @@ export default function AdminCommitteePage() {
             </div>
 
             {/* Tabs */}
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+                <button
+                    type="button"
+                    onClick={() => {
+                        setActiveTab("DIVISION");
+                        setSectorFilter("ALL");
+                        setUnitFilter("ALL");
+                    }}
+                    className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        activeTab === "DIVISION"
+                            ? "bg-black text-white"
+                            : "bg-white text-gray-600 border border-gray-200 hover:border-black"
+                    }`}
+                >
+                    Division Committee
+                </button>
                 <button
                     type="button"
                     onClick={() => {
@@ -379,21 +395,23 @@ export default function AdminCommitteePage() {
                     />
                 </div>
 
-                <select
-                    value={sectorFilter}
-                    onChange={(e) => {
-                        setSectorFilter(e.target.value);
-                        setUnitFilter("ALL");
-                    }}
-                    className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-black cursor-pointer"
-                >
-                    <option value="ALL">All Sectors</option>
-                    {entitiesSectors.map((s) => (
-                        <option key={s.id} value={s.name}>
-                            {s.name}
-                        </option>
-                    ))}
-                </select>
+                {activeTab !== "DIVISION" && (
+                    <select
+                        value={sectorFilter}
+                        onChange={(e) => {
+                            setSectorFilter(e.target.value);
+                            setUnitFilter("ALL");
+                        }}
+                        className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-black cursor-pointer"
+                    >
+                        <option value="ALL">All Sectors</option>
+                        {entitiesSectors.map((s) => (
+                            <option key={s.id} value={s.name}>
+                                {s.name}
+                            </option>
+                        ))}
+                    </select>
+                )}
 
                 {activeTab === "UNIT" && (
                     <select
@@ -429,8 +447,12 @@ export default function AdminCommitteePage() {
                     disabled={members.length === 0}
                     onClick={async () => {
                         const parts = [
-                            activeTab === "UNIT" ? "Unit Committee" : "Sector Committee",
-                            sectorFilter !== "ALL" ? sectorFilter : null,
+                            activeTab === "DIVISION"
+                                ? "Division Committee"
+                                : activeTab === "UNIT"
+                                  ? "Unit Committee"
+                                  : "Sector Committee",
+                            activeTab !== "DIVISION" && sectorFilter !== "ALL" ? sectorFilter : null,
                             activeTab === "UNIT" && unitFilter !== "ALL" ? unitFilter : null,
                             designationFilter !== "ALL" ? designationFilter : null,
                         ].filter(Boolean);
@@ -468,8 +490,12 @@ export default function AdminCommitteePage() {
                     disabled={members.length === 0}
                     onClick={() => {
                         const parts = [
-                            activeTab === "UNIT" ? "Unit Committee" : "Sector Committee",
-                            sectorFilter !== "ALL" ? sectorFilter : null,
+                            activeTab === "DIVISION"
+                                ? "Division Committee"
+                                : activeTab === "UNIT"
+                                  ? "Unit Committee"
+                                  : "Sector Committee",
+                            activeTab !== "DIVISION" && sectorFilter !== "ALL" ? sectorFilter : null,
                             activeTab === "UNIT" && unitFilter !== "ALL" ? unitFilter : null,
                             designationFilter !== "ALL" ? designationFilter : null,
                         ].filter(Boolean);
@@ -597,7 +623,15 @@ export default function AdminCommitteePage() {
                     <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
                             <h3 className="text-sm font-bold text-gray-900">
-                                {editing ? "Edit Committee Member" : `Add ${activeTab === "UNIT" ? "Unit" : "Sector"} Committee Member`}
+                                {editing
+                                    ? "Edit Committee Member"
+                                    : `Add ${
+                                          activeTab === "DIVISION"
+                                              ? "Division"
+                                              : activeTab === "UNIT"
+                                                ? "Unit"
+                                                : "Sector"
+                                      } Committee Member`}
                             </h3>
                             <button
                                 type="button"
@@ -708,52 +742,54 @@ export default function AdminCommitteePage() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label className="block font-bold text-gray-700 mb-1">
-                                        Sector *
-                                    </label>
-                                    <select
-                                        required
-                                        value={form.sector}
-                                        onChange={(e) =>
-                                            setForm({ ...form, sector: e.target.value, unit: "" })
-                                        }
-                                        className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer"
-                                    >
-                                        <option value="">-- Select Sector --</option>
-                                        {entitiesSectors.map((s) => (
-                                            <option key={s.id} value={s.name}>
-                                                {s.name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-
-                                {activeTab === "UNIT" && (
+                            {activeTab !== "DIVISION" && (
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
                                         <label className="block font-bold text-gray-700 mb-1">
-                                            Unit *
+                                            Sector *
                                         </label>
                                         <select
                                             required
-                                            disabled={!form.sector}
-                                            value={form.unit}
+                                            value={form.sector}
                                             onChange={(e) =>
-                                                setForm({ ...form, unit: e.target.value })
+                                                setForm({ ...form, sector: e.target.value, unit: "" })
                                             }
-                                            className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer disabled:bg-gray-50 disabled:text-gray-400"
+                                            className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer"
                                         >
-                                            <option value="">-- Select Unit --</option>
-                                            {unitsForFormSector.map((u) => (
-                                                <option key={u.id} value={u.name}>
-                                                    {u.name}
+                                            <option value="">-- Select Sector --</option>
+                                            {entitiesSectors.map((s) => (
+                                                <option key={s.id} value={s.name}>
+                                                    {s.name}
                                                 </option>
                                             ))}
                                         </select>
                                     </div>
-                                )}
-                            </div>
+
+                                    {activeTab === "UNIT" && (
+                                        <div>
+                                            <label className="block font-bold text-gray-700 mb-1">
+                                                Unit *
+                                            </label>
+                                            <select
+                                                required
+                                                disabled={!form.sector}
+                                                value={form.unit}
+                                                onChange={(e) =>
+                                                    setForm({ ...form, unit: e.target.value })
+                                                }
+                                                className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer disabled:bg-gray-50 disabled:text-gray-400"
+                                            >
+                                                <option value="">-- Select Unit --</option>
+                                                {unitsForFormSector.map((u) => (
+                                                    <option key={u.id} value={u.name}>
+                                                        {u.name}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
 
                             <div>
                                 <div className="flex items-center justify-between mb-1">

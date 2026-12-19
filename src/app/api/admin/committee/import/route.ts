@@ -11,11 +11,10 @@ export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
         const rows = Array.isArray(body?.rows) ? body.rows : [];
+        const rawDefault =
+            typeof body?.committeeType === "string" ? body.committeeType.toUpperCase() : "SECTOR";
         const defaultType =
-            typeof body?.committeeType === "string" &&
-            body.committeeType.toUpperCase() === "UNIT"
-                ? "UNIT"
-                : "SECTOR";
+            rawDefault === "DIVISION" ? "DIVISION" : rawDefault === "UNIT" ? "UNIT" : "SECTOR";
 
         if (rows.length === 0) {
             return NextResponse.json({ error: "No rows provided" }, { status: 400 });
@@ -27,14 +26,18 @@ export async function POST(request: NextRequest) {
 
         for (let i = 0; i < rows.length; i++) {
             const r = rows[i];
+            const rawRowType =
+                typeof r?.committeeType === "string" ? r.committeeType.toUpperCase() : defaultType;
             const committeeType =
-                typeof r?.committeeType === "string" &&
-                r.committeeType.toUpperCase() === "UNIT"
-                    ? "UNIT"
-                    : defaultType;
+                rawRowType === "DIVISION" ? "DIVISION" : rawRowType === "UNIT" ? "UNIT" : "SECTOR";
             const name = typeof r?.name === "string" ? r.name.trim() : "";
             const mobile = typeof r?.mobile === "string" ? r.mobile.trim() : String(r?.mobile || "").trim();
-            const sector = typeof r?.sector === "string" ? r.sector.trim() : "";
+            const sector =
+                committeeType === "DIVISION"
+                    ? (typeof r?.sector === "string" && r.sector.trim()) || "Pulikkal Division"
+                    : typeof r?.sector === "string"
+                      ? r.sector.trim()
+                      : "";
             const unit =
                 committeeType === "UNIT" && typeof r?.unit === "string"
                     ? r.unit.trim() || null
@@ -50,28 +53,37 @@ export async function POST(request: NextRequest) {
                 continue;
             }
 
+            const isExec = designation.trim().toLowerCase() === "executive member";
             const normalizedDesig = isSecretariatDesignation(designation)
                 ? "Secretariat Member"
-                : designation;
-            const maxAllowed = isSecretariatDesignation(designation) ? 3 : 1;
-            const count = await prisma.committeeMember.count({
-                where: {
-                    committeeType,
-                    sector,
-                    ...(committeeType === "UNIT" ? { unit } : {}),
-                    designation: normalizedDesig,
-                },
-            });
-            if (count >= maxAllowed) {
-                skipped++;
-                errors.push(
-                    `Row ${i + 1} (${name}): Max ${maxAllowed} ${normalizedDesig}${
-                        maxAllowed > 1 ? "s" : ""
-                    } reached for ${
-                        committeeType === "UNIT" ? `${unit} (${sector})` : sector
-                    }`
-                );
-                continue;
+                : isExec
+                  ? "Executive Member"
+                  : designation;
+            const maxAllowed = isExec ? Infinity : isSecretariatDesignation(designation) ? 3 : 1;
+            if (Number.isFinite(maxAllowed)) {
+                const count = await prisma.committeeMember.count({
+                    where: {
+                        committeeType,
+                        sector,
+                        ...(committeeType === "UNIT" ? { unit } : {}),
+                        designation: normalizedDesig,
+                    },
+                });
+                if (count >= maxAllowed) {
+                    skipped++;
+                    errors.push(
+                        `Row ${i + 1} (${name}): Max ${maxAllowed} ${normalizedDesig}${
+                            maxAllowed > 1 ? "s" : ""
+                        } reached for ${
+                            committeeType === "UNIT"
+                                ? `${unit} (${sector})`
+                                : committeeType === "DIVISION"
+                                  ? "Division Committee"
+                                  : sector
+                        }`
+                    );
+                    continue;
+                }
             }
 
             await prisma.committeeMember.create({

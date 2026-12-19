@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
         const search = (searchParams.get("search") || "").trim().toLowerCase();
 
         const where: any = {};
-        if (committeeType === "SECTOR" || committeeType === "UNIT") {
+        if (committeeType === "DIVISION" || committeeType === "SECTOR" || committeeType === "UNIT") {
             where.committeeType = committeeType;
         }
         if (sector && sector !== "ALL") {
@@ -59,14 +59,17 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
+        const rawType = typeof body?.committeeType === "string" ? body.committeeType.toUpperCase() : "SECTOR";
         const committeeType =
-            typeof body?.committeeType === "string" &&
-            body.committeeType.toUpperCase() === "UNIT"
-                ? "UNIT"
-                : "SECTOR";
+            rawType === "DIVISION" ? "DIVISION" : rawType === "UNIT" ? "UNIT" : "SECTOR";
         const name = typeof body?.name === "string" ? body.name.trim() : "";
         const mobile = typeof body?.mobile === "string" ? body.mobile.trim() : "";
-        const sector = typeof body?.sector === "string" ? body.sector.trim() : "";
+        const sector =
+            committeeType === "DIVISION"
+                ? (typeof body?.sector === "string" && body.sector.trim()) || "Pulikkal Division"
+                : typeof body?.sector === "string"
+                  ? body.sector.trim()
+                  : "";
         const unit =
             committeeType === "UNIT" && typeof body?.unit === "string"
                 ? body.unit.trim() || null
@@ -87,30 +90,39 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Enforce max 3 Secretariat Members, max 1 for all other designations per Sector / Unit
+        // Enforce max 3 Secretariat Members, unlimited Executive Members, max 1 for all other designations
+        const isExec = designation.trim().toLowerCase() === "executive member";
         const normalizedDesig = isSecretariatDesignation(designation)
             ? "Secretariat Member"
-            : designation;
-        const maxAllowed = isSecretariatDesignation(designation) ? 3 : 1;
-        const existingCount = await prisma.committeeMember.count({
-            where: {
-                committeeType,
-                sector,
-                ...(committeeType === "UNIT" ? { unit } : {}),
-                designation: normalizedDesig,
-            },
-        });
-        if (existingCount >= maxAllowed) {
-            return NextResponse.json(
-                {
-                    error: `Maximum ${maxAllowed} ${normalizedDesig}${
-                        maxAllowed > 1 ? "s" : ""
-                    } allowed for ${
-                        committeeType === "UNIT" ? `${unit} (${sector})` : `${sector} Sector`
-                    }.`,
+            : isExec
+              ? "Executive Member"
+              : designation;
+        const maxAllowed = isExec ? Infinity : isSecretariatDesignation(designation) ? 3 : 1;
+        if (Number.isFinite(maxAllowed)) {
+            const existingCount = await prisma.committeeMember.count({
+                where: {
+                    committeeType,
+                    sector,
+                    ...(committeeType === "UNIT" ? { unit } : {}),
+                    designation: normalizedDesig,
                 },
-                { status: 400 }
-            );
+            });
+            if (existingCount >= maxAllowed) {
+                return NextResponse.json(
+                    {
+                        error: `Maximum ${maxAllowed} ${normalizedDesig}${
+                            maxAllowed > 1 ? "s" : ""
+                        } allowed for ${
+                            committeeType === "UNIT"
+                                ? `${unit} (${sector})`
+                                : committeeType === "DIVISION"
+                                  ? "Division Committee"
+                                  : `${sector} Sector`
+                        }.`,
+                    },
+                    { status: 400 }
+                );
+            }
         }
 
         const member = await prisma.committeeMember.create({

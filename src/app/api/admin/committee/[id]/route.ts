@@ -20,12 +20,12 @@ export async function PUT(
             return NextResponse.json({ error: "Committee member not found" }, { status: 404 });
         }
 
-        const committeeType =
+        const rawType =
             typeof body?.committeeType === "string"
-                ? body.committeeType.toUpperCase() === "UNIT"
-                    ? "UNIT"
-                    : "SECTOR"
+                ? body.committeeType.toUpperCase()
                 : existing.committeeType;
+        const committeeType =
+            rawType === "DIVISION" ? "DIVISION" : rawType === "UNIT" ? "UNIT" : "SECTOR";
         const name = typeof body?.name === "string" ? body.name.trim() : existing.name;
         const mobile = typeof body?.mobile === "string" ? body.mobile.trim() : existing.mobile;
         const sector = typeof body?.sector === "string" ? body.sector.trim() : existing.sector;
@@ -53,30 +53,39 @@ export async function PUT(
             );
         }
 
+        const isExec = designation.trim().toLowerCase() === "executive member";
         const normalizedDesig = isSecretariatDesignation(designation)
             ? "Secretariat Member"
-            : designation;
-        const maxAllowed = isSecretariatDesignation(designation) ? 3 : 1;
-        const existingCount = await prisma.committeeMember.count({
-            where: {
-                id: { not: id },
-                committeeType,
-                sector,
-                ...(committeeType === "UNIT" ? { unit } : {}),
-                designation: normalizedDesig,
-            },
-        });
-        if (existingCount >= maxAllowed) {
-            return NextResponse.json(
-                {
-                    error: `Maximum ${maxAllowed} ${normalizedDesig}${
-                        maxAllowed > 1 ? "s" : ""
-                    } allowed for ${
-                        committeeType === "UNIT" ? `${unit} (${sector})` : `${sector} Sector`
-                    }.`,
+            : isExec
+              ? "Executive Member"
+              : designation;
+        const maxAllowed = isExec ? Infinity : isSecretariatDesignation(designation) ? 3 : 1;
+        if (Number.isFinite(maxAllowed)) {
+            const existingCount = await prisma.committeeMember.count({
+                where: {
+                    id: { not: id },
+                    committeeType,
+                    sector,
+                    ...(committeeType === "UNIT" ? { unit } : {}),
+                    designation: normalizedDesig,
                 },
-                { status: 400 }
-            );
+            });
+            if (existingCount >= maxAllowed) {
+                return NextResponse.json(
+                    {
+                        error: `Maximum ${maxAllowed} ${normalizedDesig}${
+                            maxAllowed > 1 ? "s" : ""
+                        } allowed for ${
+                            committeeType === "UNIT"
+                                ? `${unit} (${sector})`
+                                : committeeType === "DIVISION"
+                                  ? "Division Committee"
+                                  : `${sector} Sector`
+                        }.`,
+                    },
+                    { status: 400 }
+                );
+            }
         }
 
         const updated = await prisma.committeeMember.update({
