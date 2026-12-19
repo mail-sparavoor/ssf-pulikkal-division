@@ -435,7 +435,9 @@ export default function AdminCommitteePage() {
                             designationFilter !== "ALL" ? designationFilter : null,
                         ].filter(Boolean);
                         const header = `*${parts.join(" • ")} (${members.length})*`;
-                        const lines = members.map((m, idx) => `${idx + 1}. ${m.name} - ${m.mobile}`);
+                        const lines = members.map(
+                            (m, idx) => `${idx + 1}. ${m.name} (${m.designation}) - ${m.mobile}`
+                        );
                         const text = `${header}\n\n${lines.join("\n")}`;
                         try {
                             await navigator.clipboard.writeText(text);
@@ -472,7 +474,9 @@ export default function AdminCommitteePage() {
                             designationFilter !== "ALL" ? designationFilter : null,
                         ].filter(Boolean);
                         const header = `*${parts.join(" • ")} (${members.length})*`;
-                        const lines = members.map((m, idx) => `${idx + 1}. ${m.name} - ${m.mobile}`);
+                        const lines = members.map(
+                            (m, idx) => `${idx + 1}. ${m.name} (${m.designation}) - ${m.mobile}`
+                        );
                         const text = `${header}\n\n${lines.join("\n")}`;
                         window.open(
                             `https://wa.me/?text=${encodeURIComponent(text)}`,
