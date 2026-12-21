@@ -57,6 +57,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 { name: "Members", href: "/admin/members", icon: <Users size={18} /> },
                 { name: "Committee", href: "/admin/committee", icon: <Users size={18} /> },
                 { name: "Meetings", href: "/admin/meetings", icon: <Calendar size={18} /> },
+                { name: "Students Council", href: "/admin/councillors", icon: <Ticket size={18} /> },
             ],
         },
         {
@@ -71,7 +72,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             label: "Website",
             items: [
                 { name: "Dashboard", href: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
-                { name: "Students Council", href: "/admin/councillors", icon: <Ticket size={18} /> },
                 { name: "Events Manager", href: "/admin/events", icon: <Calendar size={18} /> },
                 { name: "News", href: "/admin/news", icon: <Newspaper size={18} /> },
                 { name: "Gallery", href: "/admin/gallery", icon: <ImageIcon size={18} /> },
