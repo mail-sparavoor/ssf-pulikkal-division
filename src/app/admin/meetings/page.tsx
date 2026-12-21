@@ -319,14 +319,23 @@ export default function AdminMeetingsPage() {
                     }))
                 );
             } else {
-                // Auto-load from Division Committee based on meetingType
-                const desigParam =
-                    m.meetingType === "Secretariat" ? "__SECRETARIAT__" : "__EXECUTIVE__";
-                const cRes = await fetch(
-                    `/api/admin/committee?committeeType=DIVISION&designation=${desigParam}`
-                );
-                const cData = await cRes.json();
-                const committeeMembers = cData.members || [];
+                let committeeMembers: any[] = [];
+                if (m.meetingType === "Sec Meet") {
+                    const cRes = await fetch(`/api/admin/committee?committeeType=SECTOR`);
+                    const cData = await cRes.json();
+                    committeeMembers = (cData.members || []).filter((cm: any) => {
+                        const d = (cm.designation || "").trim().toLowerCase();
+                        return d === "president" || d === "general secretary";
+                    });
+                } else {
+                    const desigParam =
+                        m.meetingType === "Secretariat" ? "__SECRETARIAT__" : "__EXECUTIVE__";
+                    const cRes = await fetch(
+                        `/api/admin/committee?committeeType=DIVISION&designation=${desigParam}`
+                    );
+                    const cData = await cRes.json();
+                    committeeMembers = cData.members || [];
+                }
                 setAttendanceRecords(
                     committeeMembers.map((cm: any) => ({
                         committeeMemberId: cm.id,
