@@ -54,6 +54,7 @@ export default function AdminCommitteePage() {
     const [sectorFilter, setSectorFilter] = useState("ALL");
     const [unitFilter, setUnitFilter] = useState("ALL");
     const [designationFilter, setDesignationFilter] = useState("ALL");
+    const [availableDesignations, setAvailableDesignations] = useState<string[]>([]);
     const [search, setSearch] = useState("");
     const [copiedList, setCopiedList] = useState(false);
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -116,6 +117,9 @@ export default function AdminCommitteePage() {
             const res = await fetch(`/api/admin/committee?${params.toString()}`);
             const data = await res.json();
             setMembers(data.members || []);
+            if (Array.isArray(data.availableDesignations)) {
+                setAvailableDesignations(data.availableDesignations);
+            }
             setSelectedIds([]);
         } catch {
             // ignore
@@ -438,7 +442,7 @@ export default function AdminCommitteePage() {
                     className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-black cursor-pointer"
                 >
                     <option value="ALL">All Designations</option>
-                    {PRESET_DESIGNATIONS.map((d) => (
+                    {Array.from(new Set([...PRESET_DESIGNATIONS, ...availableDesignations])).map((d) => (
                         <option key={d} value={d}>
                             {d}
                         </option>

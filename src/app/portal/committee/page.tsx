@@ -42,6 +42,7 @@ export default function PortalCommitteePage() {
     const [sectorFilter, setSectorFilter] = useState("ALL");
     const [unitFilter, setUnitFilter] = useState("ALL");
     const [designationFilter, setDesignationFilter] = useState("ALL");
+    const [availableDesignations, setAvailableDesignations] = useState<string[]>([]);
     const [search, setSearch] = useState("");
     const [copiedList, setCopiedList] = useState(false);
 
@@ -75,6 +76,9 @@ export default function PortalCommitteePage() {
             }
             const data = await res.json();
             setMembers(data.members || []);
+            if (Array.isArray(data.availableDesignations)) {
+                setAvailableDesignations(data.availableDesignations);
+            }
             if (data.sessionType) {
                 setSessionType(data.sessionType);
             }
@@ -210,7 +214,7 @@ export default function PortalCommitteePage() {
                     className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-black cursor-pointer"
                 >
                     <option value="ALL">All Designations</option>
-                    {PRESET_DESIGNATIONS.map((d) => (
+                    {Array.from(new Set([...PRESET_DESIGNATIONS, ...availableDesignations])).map((d) => (
                         <option key={d} value={d}>
                             {d}
                         </option>

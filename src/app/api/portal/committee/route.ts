@@ -58,7 +58,19 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        return NextResponse.json({ members, sessionType: session.type, sectorName: session.sectorName });
+        const distinctDesigs = await prisma.committeeMember.findMany({
+            where: committeeType === "DIVISION" || committeeType === "SECTOR" || committeeType === "UNIT" ? { committeeType } : {},
+            select: { designation: true },
+            distinct: ["designation"],
+            orderBy: { designation: "asc" },
+        });
+
+        return NextResponse.json({
+            members,
+            availableDesignations: distinctDesigs.map((d) => d.designation).filter(Boolean),
+            sessionType: session.type,
+            sectorName: session.sectorName,
+        });
     } catch (error: any) {
         console.error("Failed to fetch portal committee:", error);
         return NextResponse.json(
