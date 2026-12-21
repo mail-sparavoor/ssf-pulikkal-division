@@ -2,6 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getPortalSession } from "@/lib/portalAuth";
 
+const DESIGNATION_ORDER = [
+    "president",
+    "general secretary",
+    "executive secretary",
+    "qd",
+    "gd",
+    "smile",
+    "wefi",
+    "smart",
+    "pr (pr and kalalayam)",
+    "secretariat member",
+    "executive member",
+];
+
+function getDesignationRank(designation: string): number {
+    const idx = DESIGNATION_ORDER.indexOf(designation.trim().toLowerCase());
+    return idx === -1 ? DESIGNATION_ORDER.length : idx;
+}
+
 export const dynamic = "force-dynamic";
 
 export async function GET(request: NextRequest) {
@@ -57,6 +76,12 @@ export async function GET(request: NextRequest) {
                     m.designation.toLowerCase().includes(search)
             );
         }
+
+        members.sort((a, b) => {
+            const rankDiff = getDesignationRank(a.designation) - getDesignationRank(b.designation);
+            if (rankDiff !== 0) return rankDiff;
+            return a.name.localeCompare(b.name);
+        });
 
         const distinctDesigs = await prisma.committeeMember.findMany({
             where: committeeType === "DIVISION" || committeeType === "SECTOR" || committeeType === "UNIT" ? { committeeType } : {},
