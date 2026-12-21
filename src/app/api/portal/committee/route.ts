@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
         if (unit && unit !== "ALL") {
             where.unit = unit;
         }
-        if (designation && designation !== "ALL") {
+        if (designation && designation !== "ALL" && designation !== "__EXECUTIVE__" && designation !== "__SECRETARIAT__") {
             where.designation = designation;
         }
 
@@ -65,6 +65,12 @@ export async function GET(request: NextRequest) {
             where,
             orderBy: [{ sector: "asc" }, { unit: "asc" }, { createdAt: "asc" }],
         });
+
+        if (designation === "__SECRETARIAT__") {
+            members = members.filter(
+                (m) => m.designation.trim().toLowerCase() !== "executive member"
+            );
+        }
 
         if (search) {
             members = members.filter(

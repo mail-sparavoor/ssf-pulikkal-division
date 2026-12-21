@@ -217,6 +217,8 @@ export default function PortalCommitteePage() {
                     className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-black cursor-pointer"
                 >
                     <option value="ALL">All Designations</option>
+                    <option value="__SECRETARIAT__">Secretariat (All Secretariat)</option>
+                    <option value="__EXECUTIVE__">Executive (All Executive)</option>
                     {Array.from(new Set([...PRESET_DESIGNATIONS, ...availableDesignations])).map((d) => (
                         <option key={d} value={d}>
                             {d}
@@ -236,7 +238,13 @@ export default function PortalCommitteePage() {
                                   : "Sector Committee",
                             activeTab !== "DIVISION" && sectorFilter !== "ALL" ? sectorFilter : null,
                             activeTab === "UNIT" && unitFilter !== "ALL" ? unitFilter : null,
-                            designationFilter !== "ALL" ? designationFilter : null,
+                            designationFilter !== "ALL"
+                                ? designationFilter === "__SECRETARIAT__"
+                                    ? "Secretariat"
+                                    : designationFilter === "__EXECUTIVE__"
+                                      ? "Executive"
+                                      : designationFilter
+                                : null,
                         ].filter(Boolean);
                         const header = `*${parts.join(" • ")} (${members.length})*`;
                         const lines = members.map(
@@ -278,7 +286,13 @@ export default function PortalCommitteePage() {
                                   : "Sector Committee",
                             activeTab !== "DIVISION" && sectorFilter !== "ALL" ? sectorFilter : null,
                             activeTab === "UNIT" && unitFilter !== "ALL" ? unitFilter : null,
-                            designationFilter !== "ALL" ? designationFilter : null,
+                            designationFilter !== "ALL"
+                                ? designationFilter === "__SECRETARIAT__"
+                                    ? "Secretariat"
+                                    : designationFilter === "__EXECUTIVE__"
+                                      ? "Executive"
+                                      : designationFilter
+                                : null,
                         ].filter(Boolean);
                         const header = `*${parts.join(" • ")} (${members.length})*`;
                         const lines = members.map(
