@@ -321,3 +321,32 @@ model CommitteeMember {
   @@index([unit])
   @@index([designation])
 }
+
+model Meeting {
+  id          String              @id @default(cuid())
+  name        String
+  meetingType String
+  date        String
+  time        String
+  location    String
+  agendas     String              @db.LongText
+  attendances MeetingAttendance[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model MeetingAttendance {
+  id                String   @id @default(cuid())
+  meetingId         String
+  committeeMemberId String?
+  name              String
+  mobile            String?
+  designation       String?
+  sector            String?
+  status            String   @default("PRESENT")
+  meeting           Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([meetingId])
+}
