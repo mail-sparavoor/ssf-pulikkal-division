@@ -18,7 +18,11 @@ const DESIGNATION_ORDER = [
 ];
 
 function getDesignationRank(designation: string): number {
-    const idx = DESIGNATION_ORDER.indexOf(designation.trim().toLowerCase());
+    const lower = designation.trim().toLowerCase();
+    if (lower === "executive member") {
+        return DESIGNATION_ORDER.length + 1;
+    }
+    const idx = DESIGNATION_ORDER.indexOf(lower);
     return idx === -1 ? DESIGNATION_ORDER.length : idx;
 }
 
