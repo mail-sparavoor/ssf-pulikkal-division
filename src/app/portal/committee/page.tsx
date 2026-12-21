@@ -48,6 +48,12 @@ export default function PortalCommitteePage() {
     const [availableDesignations, setAvailableDesignations] = useState<string[]>([]);
     const [search, setSearch] = useState("");
     const [copiedList, setCopiedList] = useState(false);
+    const [copyFields, setCopyFields] = useState({
+        name: true,
+        mobile: true,
+        sector: false,
+        designation: true,
+    });
 
     const [entitiesSectors, setEntitiesSectors] = useState<
         Array<{ id: string; name: string; units: Array<{ id: string; name: string }> }>
@@ -247,9 +253,14 @@ export default function PortalCommitteePage() {
                                 : null,
                         ].filter(Boolean);
                         const header = `*${parts.join(" • ")} (${members.length})*`;
-                        const lines = members.map(
-                            (m, idx) => `${idx + 1}. ${m.name} (${m.designation}) - ${m.mobile}`
-                        );
+                        const lines = members.map((m, idx) => {
+                            const mainParts: string[] = [];
+                            if (copyFields.name) mainParts.push(m.name);
+                            if (copyFields.designation) mainParts.push(`(${m.designation})`);
+                            if (copyFields.sector) mainParts.push(m.sector);
+                            if (copyFields.mobile) mainParts.push(m.mobile);
+                            return `${idx + 1}. ${mainParts.join(" - ").replace(" - (", " (")}`;
+                        });
                         const text = `${header}\n\n${lines.join("\n")}`;
                         try {
                             await navigator.clipboard.writeText(text);
@@ -295,9 +306,14 @@ export default function PortalCommitteePage() {
                                 : null,
                         ].filter(Boolean);
                         const header = `*${parts.join(" • ")} (${members.length})*`;
-                        const lines = members.map(
-                            (m, idx) => `${idx + 1}. ${m.name} (${m.designation}) - ${m.mobile}`
-                        );
+                        const lines = members.map((m, idx) => {
+                            const mainParts: string[] = [];
+                            if (copyFields.name) mainParts.push(m.name);
+                            if (copyFields.designation) mainParts.push(`(${m.designation})`);
+                            if (copyFields.sector) mainParts.push(m.sector);
+                            if (copyFields.mobile) mainParts.push(m.mobile);
+                            return `${idx + 1}. ${mainParts.join(" - ").replace(" - (", " (")}`;
+                        });
                         const text = `${header}\n\n${lines.join("\n")}`;
                         window.open(
                             `https://wa.me/?text=${encodeURIComponent(text)}`,
@@ -310,6 +326,23 @@ export default function PortalCommitteePage() {
                     <Share2 size={13} />
                     <span>WhatsApp</span>
                 </button>
+
+                <div className="flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-700">
+                    <span className="text-gray-400 uppercase tracking-wider text-[10px]">Copy Fields:</span>
+                    {(["name", "mobile", "sector", "designation"] as const).map((field) => (
+                        <label key={field} className="inline-flex items-center gap-1 cursor-pointer capitalize">
+                            <input
+                                type="checkbox"
+                                checked={copyFields[field]}
+                                onChange={(e) =>
+                                    setCopyFields((prev) => ({ ...prev, [field]: e.target.checked }))
+                                }
+                                className="rounded border-gray-300 cursor-pointer"
+                            />
+                            <span>{field === "mobile" ? "Mobile" : field}</span>
+                        </label>
+                    ))}
+                </div>
             </div>
 
             {/* Table */}
