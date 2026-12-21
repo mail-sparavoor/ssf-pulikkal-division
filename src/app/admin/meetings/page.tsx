@@ -17,6 +17,7 @@ import {
     CheckCircle2,
     XCircle,
     ListChecks,
+    Search,
 } from "lucide-react";
 
 interface AgendaItem {
@@ -53,6 +54,8 @@ const MEETING_TYPES = ["Secretariat", "Executive", "Sec Meet"] as const;
 export default function AdminMeetingsPage() {
     const [meetings, setMeetings] = useState<Meeting[]>([]);
     const [loading, setLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [typeFilter, setTypeFilter] = useState<"ALL" | "Secretariat" | "Executive" | "Sec Meet">("ALL");
     const [copiedId, setCopiedId] = useState<string | null>(null);
     const [viewMeeting, setViewMeeting] = useState<Meeting | null>(null);
     const [copiedAttendance, setCopiedAttendance] = useState(false);
@@ -400,6 +403,35 @@ export default function AdminMeetingsPage() {
                 </button>
             </div>
 
+            {/* Search & Filter */}
+            <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-2xs flex flex-wrap items-center gap-3">
+                <div className="relative flex-1 min-w-[200px]">
+                    <Search
+                        size={15}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    />
+                    <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search by meeting name, location, date, or agenda..."
+                        className="w-full border border-gray-200 rounded-xl pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-black"
+                    />
+                </div>
+                <select
+                    value={typeFilter}
+                    onChange={(e) => setTypeFilter(e.target.value as any)}
+                    className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white focus:outline-none focus:border-black cursor-pointer"
+                >
+                    <option value="ALL">All Meeting Types</option>
+                    {MEETING_TYPES.map((t) => (
+                        <option key={t} value={t}>
+                            {t}
+                        </option>
+                    ))}
+                </select>
+            </div>
+
             {/* Meetings List */}
             {loading ? (
                 <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center text-gray-400">
@@ -413,7 +445,24 @@ export default function AdminMeetingsPage() {
                 </div>
             ) : (
                 <div className="grid grid-cols-1 gap-4">
-                    {meetings.map((m) => (
+                    {meetings
+                        .filter((m) => {
+                            if (typeFilter !== "ALL" && m.meetingType !== typeFilter) return false;
+                            if (searchQuery.trim()) {
+                                const q = searchQuery.trim().toLowerCase();
+                                const inName = m.name.toLowerCase().includes(q);
+                                const inLoc = m.location.toLowerCase().includes(q);
+                                const inDate = m.date.toLowerCase().includes(q);
+                                const inAgenda = (m.agendas || []).some(
+                                    (a) =>
+                                        a.title.toLowerCase().includes(q) ||
+                                        (a.subItems || []).some((s) => s.toLowerCase().includes(q))
+                                );
+                                return inName || inLoc || inDate || inAgenda;
+                            }
+                            return true;
+                        })
+                        .map((m) => (
                         <div
                             key={m.id}
                             className="bg-white border border-gray-100 rounded-2xl p-5 shadow-2xs space-y-4"
