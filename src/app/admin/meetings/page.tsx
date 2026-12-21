@@ -165,24 +165,44 @@ export default function AdminMeetingsPage() {
     };
 
     const formatMeetingText = (m: Meeting) => {
+        const malayalamDays = ["ഞായർ", "തിങ്കൾ", "ചൊവ്വ", "ബുധൻ", "വ്യാഴം", "വെള്ളി", "ശനി"];
+        const months = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December",
+        ];
+
+        let dateLine = `📅 *${m.date}*`;
+        let timeLine = `⏰ *${m.time}*`;
+
+        const parsed = new Date(`${m.date}T00:00:00`);
+        if (!isNaN(parsed.getTime())) {
+            const monthName = months[parsed.getMonth()];
+            const dayNum = parsed.getDate();
+            const yearNum = parsed.getFullYear();
+            const dayName = malayalamDays[parsed.getDay()];
+            dateLine = `📅 *${monthName} ${dayNum}*, ${yearNum}`;
+            timeLine = `⏰ ${dayName} • *${m.time}*`;
+        }
+
         const lines: string[] = [
             `*${m.name}*`,
-            `Type: ${m.meetingType}`,
-            `Date: ${m.date}`,
-            `Time: ${m.time}`,
-            `Location: ${m.location}`,
+            dateLine,
+            timeLine,
+            `📍 ${m.location}`,
         ];
         if (m.agendas && m.agendas.length > 0) {
-            lines.push("", "*Agenda:*");
+            lines.push("", "> അജണ്ട");
             m.agendas.forEach((a, idx) => {
                 lines.push(`${idx + 1}. ${a.title}`);
                 if (a.subItems && a.subItems.length > 0) {
                     a.subItems.forEach((sub, sIdx) => {
-                        lines.push(`   ${idx + 1}.${sIdx + 1} ${sub}`);
+                        const letter = String.fromCharCode(97 + sIdx);
+                        lines.push(`        ${letter}. ${sub}`);
                     });
                 }
             });
         }
+        lines.push("", "_കൃത്യ സമയം പാലിക്കുക_");
         return lines.join("\n");
     };
 
