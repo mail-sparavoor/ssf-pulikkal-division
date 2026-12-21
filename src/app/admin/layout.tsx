@@ -50,19 +50,34 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
     if (!session) return null;
 
-    const menuItems = [
-        { name: "Dashboard", href: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
-        { name: "News", href: "/admin/news", icon: <Newspaper size={18} /> },
-        { name: "Events Manager", href: "/admin/events", icon: <Calendar size={18} /> },
-        { name: "Entities (Hierarchy)", href: "/admin/entities", icon: <Building2 size={18} /> },
-        { name: "Members", href: "/admin/members", icon: <Users size={18} /> },
-        { name: "Payasam Challenge", href: "/admin/payasam-challenge", icon: <Droplets size={18} /> },
-        { name: "Campaigns & Portal", href: "/admin/campaigns", icon: <Layers size={18} /> },
-        { name: "Students Council", href: "/admin/councillors", icon: <Ticket size={18} /> },
-        { name: "Committee", href: "/admin/committee", icon: <Users size={18} /> },
-        { name: "Meetings", href: "/admin/meetings", icon: <Calendar size={18} /> },
-        { name: "Gallery", href: "/admin/gallery", icon: <ImageIcon size={18} /> },
-        { name: "Section Editor", href: "/admin/settings", icon: <Settings size={18} /> },
+    const menuGroups = [
+        {
+            label: "Office",
+            items: [
+                { name: "Members", href: "/admin/members", icon: <Users size={18} /> },
+                { name: "Committee", href: "/admin/committee", icon: <Users size={18} /> },
+                { name: "Meetings", href: "/admin/meetings", icon: <Calendar size={18} /> },
+            ],
+        },
+        {
+            label: "Portal",
+            items: [
+                { name: "Payasam Challenge", href: "/admin/payasam-challenge", icon: <Droplets size={18} /> },
+                { name: "Entities (Hierarchy)", href: "/admin/entities", icon: <Building2 size={18} /> },
+                { name: "Campaigns & Portal", href: "/admin/campaigns", icon: <Layers size={18} /> },
+            ],
+        },
+        {
+            label: "Website",
+            items: [
+                { name: "Dashboard", href: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
+                { name: "Students Council", href: "/admin/councillors", icon: <Ticket size={18} /> },
+                { name: "Events Manager", href: "/admin/events", icon: <Calendar size={18} /> },
+                { name: "News", href: "/admin/news", icon: <Newspaper size={18} /> },
+                { name: "Gallery", href: "/admin/gallery", icon: <ImageIcon size={18} /> },
+                { name: "Section Editor", href: "/admin/settings", icon: <Settings size={18} /> },
+            ],
+        },
     ];
 
 
@@ -98,24 +113,36 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </div>
 
                     {/* Navigation */}
-                    <nav className="flex-1 space-y-1">
-                        {menuItems.map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                onClick={() => setIsMobileOpen(false)}
-                                className={cn(
-                                    "flex items-center px-3 py-2.5 rounded-lg transition-all text-sm",
-                                    pathname === item.href || pathname.startsWith(item.href + "/")
-                                        ? "bg-black text-white font-medium"
-                                        : "text-gray-500 hover:bg-gray-50 hover:text-black"
-                                )}
-                            >
-                                <div className="min-w-[18px]">{item.icon}</div>
-                                <span className={cn("ml-3 transition-opacity whitespace-nowrap", !isSidebarOpen && "lg:opacity-0")}>
-                                    {item.name}
-                                </span>
-                            </Link>
+                    <nav className="flex-1 space-y-5 overflow-y-auto pr-1">
+                        {menuGroups.map((group) => (
+                            <div key={group.label} className="space-y-1">
+                                <p
+                                    className={cn(
+                                        "px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 transition-opacity",
+                                        !isSidebarOpen && "lg:opacity-0"
+                                    )}
+                                >
+                                    {group.label}
+                                </p>
+                                {group.items.map((item) => (
+                                    <Link
+                                        key={item.href}
+                                        href={item.href}
+                                        onClick={() => setIsMobileOpen(false)}
+                                        className={cn(
+                                            "flex items-center px-3 py-2 rounded-lg transition-all text-sm",
+                                            pathname === item.href || pathname.startsWith(item.href + "/")
+                                                ? "bg-black text-white font-medium"
+                                                : "text-gray-500 hover:bg-gray-50 hover:text-black"
+                                        )}
+                                    >
+                                        <div className="min-w-[18px]">{item.icon}</div>
+                                        <span className={cn("ml-3 transition-opacity whitespace-nowrap", !isSidebarOpen && "lg:opacity-0")}>
+                                            {item.name}
+                                        </span>
+                                    </Link>
+                                ))}
+                            </div>
                         ))}
                     </nav>
 
