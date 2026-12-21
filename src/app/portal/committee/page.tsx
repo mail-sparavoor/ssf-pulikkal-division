@@ -24,6 +24,9 @@ interface CommitteeMember {
 }
 
 const PRESET_DESIGNATIONS = [
+    "President",
+    "General Secretary",
+    "Executive Secretary",
     "QD",
     "GD",
     "Smile",

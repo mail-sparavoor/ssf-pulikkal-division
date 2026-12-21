@@ -37,6 +37,9 @@ interface EntitySector {
 }
 
 const PRESET_DESIGNATIONS = [
+    "President",
+    "General Secretary",
+    "Executive Secretary",
     "QD",
     "GD",
     "Smile",
