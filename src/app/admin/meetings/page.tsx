@@ -54,6 +54,8 @@ export default function AdminMeetingsPage() {
     const [meetings, setMeetings] = useState<Meeting[]>([]);
     const [loading, setLoading] = useState(true);
     const [copiedId, setCopiedId] = useState<string | null>(null);
+    const [viewMeeting, setViewMeeting] = useState<Meeting | null>(null);
+    const [copiedAttendance, setCopiedAttendance] = useState(false);
 
     // Create / Edit Meeting Modal
     const [showModal, setShowModal] = useState(false);
@@ -206,6 +208,97 @@ export default function AdminMeetingsPage() {
         return lines.join("\n");
     };
 
+    const formatAttendanceText = (m: Meeting, records: AttendanceRecord[]) => {
+        const present = records.filter((r) => r.status === "PRESENT");
+        const absent = records.filter((r) => r.status === "ABSENT");
+        const lines: string[] = [
+            `*${m.name} - Attendance*`,
+            `📅 ${m.date} • ⏰ ${m.time}`,
+            `📍 ${m.location}`,
+            `✅ Present: ${present.length} | ❌ Absent: ${absent.length} | Total: ${records.length}`,
+        ];
+        if (present.length > 0) {
+            lines.push("", `*Present (${present.length}):*`);
+            present.forEach((r, i) => {
+                lines.push(`${i + 1}. ${r.name}${r.designation ? ` (${r.designation})` : ""}`);
+            });
+        }
+        if (absent.length > 0) {
+            lines.push("", `*Absent (${absent.length}):*`);
+            absent.forEach((r, i) => {
+                lines.push(`${i + 1}. ${r.name}${r.designation ? ` (${r.designation})` : ""}`);
+            });
+        }
+        return lines.join("\n");
+    };
+
+    const printAttendanceReport = (m: Meeting, records: AttendanceRecord[]) => {
+        const presentCount = records.filter((r) => r.status === "PRESENT").length;
+        const absentCount = records.filter((r) => r.status === "ABSENT").length;
+        const rowsHtml = records
+            .map(
+                (r, idx) => `
+            <tr>
+                <td>${idx + 1}</td>
+                <td><strong>${String(r.name || "").replace(/</g, "&lt;")}</strong></td>
+                <td>${String(r.designation || "-").replace(/</g, "&lt;")}</td>
+                <td>${String(r.mobile || "-").replace(/</g, "&lt;")}</td>
+                <td><span class="badge ${r.status === "PRESENT" ? "present" : "absent"}">${r.status}</span></td>
+            </tr>`
+            )
+            .join("");
+
+        const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Attendance Report - ${m.name}</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 14mm; color: #111; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .header { background: #000; color: #fff; border-radius: 12px; padding: 16px 20px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .header h1 { font-size: 20px; font-weight: 700; }
+  .header p { font-size: 12px; color: #ccc; margin-top: 4px; }
+  .stats { display: flex; gap: 12px; margin-bottom: 14px; font-size: 12px; font-weight: 700; }
+  .stat-box { padding: 8px 14px; border-radius: 8px; border: 1px solid #ddd; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #ddd; padding: 8px 10px; text-align: left; }
+  th { background: #f5f5f5; font-size: 11px; text-transform: uppercase; }
+  .badge { padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; }
+  .present { background: #dcfce7; color: #166534; }
+  .absent { background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>${m.name} - Attendance Report</h1>
+      <p>${m.meetingType} • ${m.date} • ${m.time} • ${m.location}</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat-box">Total: ${records.length}</div>
+    <div class="stat-box" style="background:#dcfce7;color:#166534;border-color:#bbf7d0;">Present: ${presentCount}</div>
+    <div class="stat-box" style="background:#fee2e2;color:#991b1b;border-color:#fecaca;">Absent: ${absentCount}</div>
+  </div>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Name</th><th>Designation</th><th>Mobile</th><th>Status</th></tr>
+    </thead>
+    <tbody>${rowsHtml}</tbody>
+  </table>
+  <script>window.onload = function() { setTimeout(function() { window.print(); }, 250); };</script>
+</body>
+</html>`;
+        const win = window.open("", "_blank");
+        if (win) {
+            win.document.open();
+            win.document.write(html);
+            win.document.close();
+        }
+    };
+
     const openAttendance = async (m: Meeting) => {
         setAttendanceMeeting(m);
         setLoadingAttendance(true);
@@ -319,9 +412,13 @@ export default function AdminMeetingsPage() {
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                                 <div className="space-y-1.5">
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h2 className="text-base font-bold text-gray-900">
+                                        <button
+                                            type="button"
+                                            onClick={() => setViewMeeting(m)}
+                                            className="text-base font-bold text-gray-900 hover:underline text-left cursor-pointer"
+                                        >
                                             {m.name}
-                                        </h2>
+                                        </button>
                                         <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-100 text-zinc-800">
                                             {m.meetingType}
                                         </span>
@@ -340,6 +437,14 @@ export default function AdminMeetingsPage() {
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewMeeting(m)}
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 cursor-pointer"
+                                    >
+                                        <span>View Agenda</span>
+                                    </button>
+
                                     <button
                                         type="button"
                                         onClick={() => openAttendance(m)}
@@ -418,32 +523,6 @@ export default function AdminMeetingsPage() {
                                     </button>
                                 </div>
                             </div>
-
-                            {m.agendas && m.agendas.length > 0 && (
-                                <div className="bg-gray-50 rounded-xl p-3.5 text-xs space-y-1.5 border border-gray-100">
-                                    <p className="font-bold text-gray-600 uppercase tracking-wider text-[10px]">
-                                        Agenda
-                                    </p>
-                                    <ol className="space-y-1 text-gray-800">
-                                        {m.agendas.map((a, idx) => (
-                                            <li key={idx}>
-                                                <span className="font-semibold">
-                                                    {idx + 1}. {a.title}
-                                                </span>
-                                                {a.subItems && a.subItems.length > 0 && (
-                                                    <ul className="pl-5 mt-0.5 space-y-0.5 text-gray-600">
-                                                        {a.subItems.map((sub, sIdx) => (
-                                                            <li key={sIdx}>
-                                                                {idx + 1}.{sIdx + 1} {sub}
-                                                            </li>
-                                                        ))}
-                                                    </ul>
-                                                )}
-                                            </li>
-                                        ))}
-                                    </ol>
-                                </div>
-                            )}
                         </div>
                     ))}
                 </div>
@@ -773,29 +852,205 @@ export default function AdminMeetingsPage() {
                             )}
                         </div>
 
-                        <div className="flex items-center justify-end gap-2 px-5 py-4 border-t border-gray-100 bg-gray-50">
+                        <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-t border-gray-100 bg-gray-50">
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    disabled={attendanceRecords.length === 0}
+                                    onClick={async () => {
+                                        try {
+                                            await navigator.clipboard.writeText(
+                                                formatAttendanceText(attendanceMeeting, attendanceRecords)
+                                            );
+                                            setCopiedAttendance(true);
+                                            setTimeout(() => setCopiedAttendance(false), 2000);
+                                        } catch {
+                                            alert("Failed to copy attendance");
+                                        }
+                                    }}
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-100 text-xs font-semibold text-gray-700 disabled:opacity-40 cursor-pointer"
+                                >
+                                    {copiedAttendance ? (
+                                        <>
+                                            <Check size={13} className="text-emerald-600" />
+                                            <span className="text-emerald-700">Copied!</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Copy size={13} />
+                                            <span>Copy Attendance</span>
+                                        </>
+                                    )}
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={attendanceRecords.length === 0}
+                                    onClick={() => {
+                                        const text = formatAttendanceText(attendanceMeeting, attendanceRecords);
+                                        window.open(
+                                            `https://wa.me/?text=${encodeURIComponent(text)}`,
+                                            "_blank",
+                                            "noopener,noreferrer"
+                                        );
+                                    }}
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                                >
+                                    <Share2 size={13} />
+                                    <span>WhatsApp</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={attendanceRecords.length === 0}
+                                    onClick={() => printAttendanceReport(attendanceMeeting, attendanceRecords)}
+                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-100 text-xs font-semibold text-gray-800 disabled:opacity-40 cursor-pointer"
+                                >
+                                    <span>Report (PDF)</span>
+                                </button>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setAttendanceMeeting(null)}
+                                    disabled={savingAttendance}
+                                    className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleSaveAttendance}
+                                    disabled={savingAttendance || attendanceRecords.length === 0}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black text-white text-xs font-bold hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
+                                >
+                                    {savingAttendance ? (
+                                        <>
+                                            <Loader2 size={13} className="animate-spin" />
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <span>Save Attendance</span>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* View Meeting Popup Modal */}
+            {viewMeeting && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <h3 className="text-base font-bold text-gray-900">
+                                        {viewMeeting.name}
+                                    </h3>
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 text-zinc-800">
+                                        {viewMeeting.meetingType}
+                                    </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500 mt-1">
+                                    <span className="inline-flex items-center gap-1">
+                                        <Calendar size={12} /> {viewMeeting.date}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                        <Clock size={12} /> {viewMeeting.time}
+                                    </span>
+                                    <span className="inline-flex items-center gap-1">
+                                        <MapPin size={12} /> {viewMeeting.location}
+                                    </span>
+                                </div>
+                            </div>
                             <button
                                 type="button"
-                                onClick={() => setAttendanceMeeting(null)}
-                                disabled={savingAttendance}
-                                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200 cursor-pointer"
+                                onClick={() => setViewMeeting(null)}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
                             >
-                                Cancel
+                                <X size={16} />
+                            </button>
+                        </div>
+
+                        <div className="p-5 overflow-y-auto flex-1 space-y-3 text-xs">
+                            {viewMeeting.agendas && viewMeeting.agendas.length > 0 ? (
+                                <div className="bg-gray-50 rounded-xl p-4 border border-gray-100 space-y-2">
+                                    <p className="font-bold text-gray-600 uppercase tracking-wider text-[10px]">
+                                        Agenda
+                                    </p>
+                                    <ol className="space-y-1.5 text-gray-800">
+                                        {viewMeeting.agendas.map((a, idx) => (
+                                            <li key={idx}>
+                                                <span className="font-semibold">
+                                                    {idx + 1}. {a.title}
+                                                </span>
+                                                {a.subItems && a.subItems.length > 0 && (
+                                                    <ul className="pl-5 mt-1 space-y-0.5 text-gray-600">
+                                                        {a.subItems.map((sub, sIdx) => (
+                                                            <li key={sIdx}>
+                                                                {String.fromCharCode(97 + sIdx)}. {sub}
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                )}
+                                            </li>
+                                        ))}
+                                    </ol>
+                                </div>
+                            ) : (
+                                <p className="text-gray-400 text-center py-6">No agenda items added.</p>
+                            )}
+                        </div>
+
+                        <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-gray-100 bg-gray-50">
+                            <button
+                                type="button"
+                                onClick={async () => {
+                                    try {
+                                        await navigator.clipboard.writeText(formatMeetingText(viewMeeting));
+                                        setCopiedId(viewMeeting.id);
+                                        setTimeout(() => setCopiedId(null), 2000);
+                                    } catch {
+                                        alert("Failed to copy");
+                                    }
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-gray-200 bg-white hover:bg-gray-100 text-xs font-semibold text-gray-700 cursor-pointer"
+                            >
+                                {copiedId === viewMeeting.id ? (
+                                    <>
+                                        <Check size={13} className="text-emerald-600" />
+                                        <span className="text-emerald-700">Copied!</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Copy size={13} />
+                                        <span>Copy</span>
+                                    </>
+                                )}
                             </button>
                             <button
                                 type="button"
-                                onClick={handleSaveAttendance}
-                                disabled={savingAttendance || attendanceRecords.length === 0}
-                                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black text-white text-xs font-bold hover:bg-zinc-800 disabled:opacity-50 cursor-pointer"
+                                onClick={() => {
+                                    window.open(
+                                        `https://wa.me/?text=${encodeURIComponent(
+                                            formatMeetingText(viewMeeting)
+                                        )}`,
+                                        "_blank",
+                                        "noopener,noreferrer"
+                                    );
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
                             >
-                                {savingAttendance ? (
-                                    <>
-                                        <Loader2 size={13} className="animate-spin" />
-                                        Saving...
-                                    </>
-                                ) : (
-                                    <span>Save Attendance</span>
-                                )}
+                                <Share2 size={13} />
+                                <span>WhatsApp</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setViewMeeting(null)}
+                                className="px-4 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-200 cursor-pointer"
+                            >
+                                Close
                             </button>
                         </div>
                     </div>
