@@ -28,6 +28,7 @@ import {
     ArrowLeft,
     ArrowRight,
     ArrowRightLeft,
+    Share2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -214,6 +215,14 @@ export default function EntitiesManagement() {
     const [bulkUnitNames, setBulkUnitNames] = useState<string>("");
 
     const [isCredentialsModalOpen, setIsCredentialsModalOpen] = useState(false);
+    const [copiedEntities, setCopiedEntities] = useState(false);
+    const [copySectorId, setCopySectorId] = useState("ALL");
+    const [entityCopyFields, setEntityCopyFields] = useState({
+        sector: true,
+        units: true,
+        username: false,
+        password: false,
+    });
     const [submitting, setSubmitting] = useState(false);
 
     // CSV Import State
@@ -841,6 +850,146 @@ Alungal,pulikkal,unit_alungal,SSF@Alungal26
                         <FileSpreadsheet size={13} /> Credentials
                     </button>
                 </div>
+            </div>
+
+            {/* Copy & Share Entities Bar */}
+            <div className="bg-white p-4 rounded-2xl border border-gray-100 shadow-2xs flex flex-wrap items-center gap-3">
+                <select
+                    value={copySectorId}
+                    onChange={(e) => setCopySectorId(e.target.value)}
+                    className="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white focus:outline-none focus:border-black cursor-pointer"
+                >
+                    <option value="ALL">All Sectors ({sectors.length})</option>
+                    {sectors.map((s) => (
+                        <option key={s.id} value={s.id}>
+                            {s.name} ({s.units?.length || 0} units)
+                        </option>
+                    ))}
+                </select>
+
+                <div className="flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-xl bg-gray-50 border border-gray-200 text-[11px] font-semibold text-gray-700">
+                    <span className="text-gray-400 uppercase tracking-wider text-[10px]">Copy Fields:</span>
+                    {(
+                        [
+                            { key: "sector", label: "Sector" },
+                            { key: "units", label: "Units" },
+                            { key: "username", label: "Username" },
+                            { key: "password", label: "Password" },
+                        ] as const
+                    ).map((f) => (
+                        <label key={f.key} className="inline-flex items-center gap-1 cursor-pointer">
+                            <input
+                                type="checkbox"
+                                checked={entityCopyFields[f.key]}
+                                onChange={(e) =>
+                                    setEntityCopyFields((prev) => ({
+                                        ...prev,
+                                        [f.key]: e.target.checked,
+                                    }))
+                                }
+                                className="rounded border-gray-300 cursor-pointer"
+                            />
+                            <span>{f.label}</span>
+                        </label>
+                    ))}
+                </div>
+
+                <button
+                    type="button"
+                    disabled={sectors.length === 0}
+                    onClick={async () => {
+                        const targetSectors =
+                            copySectorId === "ALL"
+                                ? sectors
+                                : sectors.filter((s) => s.id === copySectorId);
+                        const blocks = targetSectors.map((sec, sIdx) => {
+                            const lines: string[] = [];
+                            if (entityCopyFields.sector) {
+                                const secExtras: string[] = [];
+                                if (entityCopyFields.username && sec.username) secExtras.push(`User: ${sec.username}`);
+                                if (entityCopyFields.password && sec.password) secExtras.push(`Pass: ${sec.password}`);
+                                lines.push(
+                                    `*${sIdx + 1}. ${sec.name} Sector*${secExtras.length ? ` (${secExtras.join(" | ")})` : ""}`
+                                );
+                            }
+                            if (entityCopyFields.units && sec.units && sec.units.length > 0) {
+                                sec.units.forEach((u, uIdx) => {
+                                    const uExtras: string[] = [];
+                                    if (entityCopyFields.username && u.username) uExtras.push(`User: ${u.username}`);
+                                    if (entityCopyFields.password && u.password) uExtras.push(`Pass: ${u.password}`);
+                                    lines.push(
+                                        `   ${uIdx + 1}. ${u.name}${uExtras.length ? ` (${uExtras.join(" | ")})` : ""}`
+                                    );
+                                });
+                            }
+                            return lines.join("\n");
+                        });
+                        const text = blocks.filter(Boolean).join("\n\n");
+                        try {
+                            await navigator.clipboard.writeText(text);
+                            setCopiedEntities(true);
+                            setTimeout(() => setCopiedEntities(false), 2500);
+                        } catch {
+                            alert("Failed to copy to clipboard");
+                        }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 disabled:opacity-40 cursor-pointer"
+                >
+                    {copiedEntities ? (
+                        <>
+                            <Check size={13} className="text-emerald-600" />
+                            <span className="text-emerald-700">Copied!</span>
+                        </>
+                    ) : (
+                        <>
+                            <Copy size={13} />
+                            <span>Copy List</span>
+                        </>
+                    )}
+                </button>
+
+                <button
+                    type="button"
+                    disabled={sectors.length === 0}
+                    onClick={() => {
+                        const targetSectors =
+                            copySectorId === "ALL"
+                                ? sectors
+                                : sectors.filter((s) => s.id === copySectorId);
+                        const blocks = targetSectors.map((sec, sIdx) => {
+                            const lines: string[] = [];
+                            if (entityCopyFields.sector) {
+                                const secExtras: string[] = [];
+                                if (entityCopyFields.username && sec.username) secExtras.push(`User: ${sec.username}`);
+                                if (entityCopyFields.password && sec.password) secExtras.push(`Pass: ${sec.password}`);
+                                lines.push(
+                                    `*${sIdx + 1}. ${sec.name} Sector*${secExtras.length ? ` (${secExtras.join(" | ")})` : ""}`
+                                );
+                            }
+                            if (entityCopyFields.units && sec.units && sec.units.length > 0) {
+                                sec.units.forEach((u, uIdx) => {
+                                    const uExtras: string[] = [];
+                                    if (entityCopyFields.username && u.username) uExtras.push(`User: ${u.username}`);
+                                    if (entityCopyFields.password && u.password) uExtras.push(`Pass: ${u.password}`);
+                                    lines.push(
+                                        `   ${uIdx + 1}. ${u.name}${uExtras.length ? ` (${uExtras.join(" | ")})` : ""}`
+                                    );
+                                });
+                            }
+                            return lines.join("\n");
+                        });
+                        const text = blocks.filter(Boolean).join("\n\n");
+                        window.open(
+                            `https://wa.me/?text=${encodeURIComponent(text)}`,
+                            "_blank",
+                            "noopener,noreferrer"
+                        );
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                >
+                    <Share2 size={13} />
+                    <span>WhatsApp</span>
+                </button>
             </div>
 
             {/* Toasts */}
