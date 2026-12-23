@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useSession } from "next-auth/react";
 import * as XLSX from "xlsx";
 import {
     Users,
@@ -51,6 +52,9 @@ const PRESET_DESIGNATIONS = [
 ];
 
 export default function AdminCommitteePage() {
+    const { data: session } = useSession();
+    const isSuperAdmin = ((session?.user as any)?.role || "SUPER_ADMIN") === "SUPER_ADMIN";
+
     const [activeTab, setActiveTab] = useState<"DIVISION" | "SECTOR" | "UNIT">("DIVISION");
     const [members, setMembers] = useState<CommitteeMember[]>([]);
     const [loading, setLoading] = useState(true);
@@ -322,33 +326,35 @@ export default function AdminCommitteePage() {
                     </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5">
-                    <button
-                        type="button"
-                        onClick={openAdd}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
-                    >
-                        <Plus size={15} />
-                        <span>Add Committee Member</span>
-                    </button>
+                {isSuperAdmin && (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                            type="button"
+                            onClick={openAdd}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                            <Plus size={15} />
+                            <span>Add Committee Member</span>
+                        </button>
 
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".xlsx,.xls,.csv"
-                        onChange={handleFileUpload}
-                        className="hidden"
-                    />
-                    <button
-                        type="button"
-                        disabled={importing}
-                        onClick={() => fileInputRef.current?.click()}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-black hover:bg-gray-800 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
-                    >
-                        {importing ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
-                        <span>{importing ? "Uploading..." : "Upload Excel / CSV"}</span>
-                    </button>
-                </div>
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept=".xlsx,.xls,.csv"
+                            onChange={handleFileUpload}
+                            className="hidden"
+                        />
+                        <button
+                            type="button"
+                            disabled={importing}
+                            onClick={() => fileInputRef.current?.click()}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-black hover:bg-gray-800 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-60"
+                        >
+                            {importing ? <Loader2 size={15} className="animate-spin" /> : <Upload size={15} />}
+                            <span>{importing ? "Uploading..." : "Upload Excel / CSV"}</span>
+                        </button>
+                    </div>
+                )}
             </div>
 
             {/* Tabs */}
@@ -574,7 +580,7 @@ export default function AdminCommitteePage() {
                     ))}
                 </div>
 
-                {selectedIds.length > 0 && (
+                {isSuperAdmin && selectedIds.length > 0 && (
                     <button
                         type="button"
                         disabled={bulkDeleting}
@@ -643,7 +649,7 @@ export default function AdminCommitteePage() {
                                 <th className="py-3 px-4">Sector</th>
                                 {activeTab === "UNIT" && <th className="py-3 px-4">Unit</th>}
                                 <th className="py-3 px-4">Designation</th>
-                                <th className="py-3 px-4 text-right">Actions</th>
+                                {isSuperAdmin && <th className="py-3 px-4 text-right">Actions</th>}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
@@ -718,26 +724,28 @@ export default function AdminCommitteePage() {
                                                 {m.designation}
                                             </span>
                                         </td>
-                                        <td className="py-3 px-4 text-right whitespace-nowrap">
-                                            <div className="inline-flex items-center gap-1.5">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => openEdit(m)}
-                                                    className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 cursor-pointer"
-                                                    title="Edit"
-                                                >
-                                                    <Edit2 size={13} />
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDelete(m)}
-                                                    className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-red-50 text-red-600 cursor-pointer"
-                                                    title="Delete"
-                                                >
-                                                    <Trash2 size={13} />
-                                                </button>
-                                            </div>
-                                        </td>
+                                        {isSuperAdmin && (
+                                            <td className="py-3 px-4 text-right whitespace-nowrap">
+                                                <div className="inline-flex items-center gap-1.5">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => openEdit(m)}
+                                                        className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 cursor-pointer"
+                                                        title="Edit"
+                                                    >
+                                                        <Edit2 size={13} />
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDelete(m)}
+                                                        className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-red-50 text-red-600 cursor-pointer"
+                                                        title="Delete"
+                                                    >
+                                                        <Trash2 size={13} />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        )}
                                     </tr>
                                 ))
                             )}

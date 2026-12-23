@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useSession } from "next-auth/react";
 import * as XLSX from "xlsx";
 import {
     Users,
@@ -78,6 +79,9 @@ function mapExcelRow(raw: Record<string, unknown>) {
 }
 
 export default function AdminMembersPage() {
+    const { data: session } = useSession();
+    const isSuperAdmin = ((session?.user as any)?.role || "SUPER_ADMIN") === "SUPER_ADMIN";
+
     const [members, setMembers] = useState<MemberRow[]>([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
@@ -280,6 +284,7 @@ export default function AdminMembersPage() {
                     </p>
                 </div>
 
+                {isSuperAdmin && (
                 <div className="flex flex-wrap items-center gap-2.5">
                     <button
                         type="button"
@@ -323,6 +328,7 @@ export default function AdminMembersPage() {
                         </button>
                     )}
                 </div>
+                )}
             </div>
 
             {/* Filters */}
@@ -452,24 +458,26 @@ export default function AdminMembersPage() {
                                             {m.mobile || "-"}
                                         </p>
                                     </div>
-                                    <button
-                                        type="button"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            setTransferMember(m);
-                                            const matchedSec = entitiesSectors.find(
-                                                (s) =>
-                                                    m.sector &&
-                                                    s.name.toLowerCase() === m.sector.trim().toLowerCase()
-                                            );
-                                            setTransferSectorId(matchedSec?.id || "");
-                                            setTransferUnitId("");
-                                        }}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-blue-600 text-[11px] font-semibold"
-                                    >
-                                        <ArrowRightLeft size={12} />
-                                        <span>Transfer</span>
-                                    </button>
+                                    {isSuperAdmin && (
+                                        <button
+                                            type="button"
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setTransferMember(m);
+                                                const matchedSec = entitiesSectors.find(
+                                                    (s) =>
+                                                        m.sector &&
+                                                        s.name.toLowerCase() === m.sector.trim().toLowerCase()
+                                                );
+                                                setTransferSectorId(matchedSec?.id || "");
+                                                setTransferUnitId("");
+                                            }}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-blue-600 text-[11px] font-semibold"
+                                        >
+                                            <ArrowRightLeft size={12} />
+                                            <span>Transfer</span>
+                                        </button>
+                                    )}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
                                     <span>{[m.sector, m.unit].filter(Boolean).join(" • ") || "-"}</span>
