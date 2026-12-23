@@ -38,6 +38,9 @@ const AVAILABLE_MODULES = [
 
 export default function AdministrationPage() {
     const [users, setUsers] = useState<AdminUser[]>([]);
+    const [secretariatList, setSecretariatList] = useState<
+        Array<{ id: string; name: string; designation: string; mobile: string }>
+    >([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
     const [editing, setEditing] = useState<AdminUser | null>(null);
@@ -69,6 +72,12 @@ export default function AdministrationPage() {
 
     useEffect(() => {
         fetchUsers();
+        fetch("/api/admin/committee?committeeType=DIVISION&designation=__SECRETARIAT__")
+            .then((r) => r.json())
+            .then((d) => {
+                if (Array.isArray(d.members)) setSecretariatList(d.members);
+            })
+            .catch(() => {});
     }, [fetchUsers]);
 
     const openAdd = () => {
@@ -305,6 +314,42 @@ export default function AdministrationPage() {
                             {error && (
                                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 font-medium">
                                     {error}
+                                </div>
+                            )}
+
+                            {!editing && secretariatList.length > 0 && (
+                                <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-1.5">
+                                    <label className="block font-bold text-gray-600 uppercase tracking-wider">
+                                        Select Division Secretariat Member
+                                    </label>
+                                    <select
+                                        defaultValue=""
+                                        onChange={(e) => {
+                                            const selected = secretariatList.find(
+                                                (m) => m.id === e.target.value
+                                            );
+                                            if (selected) {
+                                                const suggestedUser = selected.name
+                                                    .toLowerCase()
+                                                    .replace(/[^a-z0-9]/g, "")
+                                                    .slice(0, 12);
+                                                setForm((prev) => ({
+                                                    ...prev,
+                                                    name: selected.name,
+                                                    designation: selected.designation,
+                                                    username: prev.username || suggestedUser,
+                                                }));
+                                            }
+                                        }}
+                                        className="w-full border border-gray-200 bg-white rounded-lg px-3 py-2 text-xs font-semibold focus:outline-none focus:border-black cursor-pointer"
+                                    >
+                                        <option value="">-- Select from Division Secretariat --</option>
+                                        {secretariatList.map((m) => (
+                                            <option key={m.id} value={m.id}>
+                                                {m.name} ({m.designation})
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                             )}
 
