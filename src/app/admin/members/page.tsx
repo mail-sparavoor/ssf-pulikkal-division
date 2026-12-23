@@ -108,6 +108,7 @@ export default function AdminMembersPage() {
     const [transferSectorId, setTransferSectorId] = useState("");
     const [transferUnitId, setTransferUnitId] = useState("");
     const [transferringMember, setTransferringMember] = useState(false);
+    const [viewMember, setViewMember] = useState<MemberRow | null>(null);
 
     // Add Member modal state
     const [showAddModal, setShowAddModal] = useState(false);
@@ -421,9 +422,66 @@ export default function AdminMembersPage() {
                 )}
             </div>
 
-            {/* Table */}
+            {/* Table & Mobile Cards */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-2xs overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile Card View */}
+                <div className="md:hidden divide-y divide-gray-100">
+                    {loading ? (
+                        <div className="py-12 text-center text-gray-400 text-xs">
+                            <Loader2 size={20} className="animate-spin mx-auto mb-2" />
+                            Loading members...
+                        </div>
+                    ) : members.length === 0 ? (
+                        <div className="py-12 text-center text-gray-400 text-xs">
+                            <FileSpreadsheet size={24} className="mx-auto mb-2 text-gray-300" />
+                            No members found.
+                        </div>
+                    ) : (
+                        members.map((m) => (
+                            <div
+                                key={m.id}
+                                onClick={() => setViewMember(m)}
+                                className="p-4 space-y-2 hover:bg-gray-50 active:bg-gray-100 cursor-pointer"
+                            >
+                                <div className="flex items-start justify-between gap-2">
+                                    <div>
+                                        <p className="text-sm font-bold text-gray-900">
+                                            {m.name || "-"}
+                                        </p>
+                                        <p className="text-xs font-mono text-gray-600 mt-0.5">
+                                            {m.mobile || "-"}
+                                        </p>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            setTransferMember(m);
+                                            const matchedSec = entitiesSectors.find(
+                                                (s) =>
+                                                    m.sector &&
+                                                    s.name.toLowerCase() === m.sector.trim().toLowerCase()
+                                            );
+                                            setTransferSectorId(matchedSec?.id || "");
+                                            setTransferUnitId("");
+                                        }}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-blue-600 text-[11px] font-semibold"
+                                    >
+                                        <ArrowRightLeft size={12} />
+                                        <span>Transfer</span>
+                                    </button>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
+                                    <span>{[m.sector, m.unit].filter(Boolean).join(" • ") || "-"}</span>
+                                    {m.slNo && <span>• Sl.No: {m.slNo}</span>}
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr className="bg-gray-50 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-500">
@@ -460,7 +518,11 @@ export default function AdminMembersPage() {
                                 </tr>
                             ) : (
                                 members.map((m) => (
-                                    <tr key={m.id} className="hover:bg-gray-50/70 transition-colors">
+                                    <tr
+                                        key={m.id}
+                                        onClick={() => setViewMember(m)}
+                                        className="hover:bg-gray-50/70 transition-colors cursor-pointer"
+                                    >
                                         <td className="py-2.5 px-3 text-gray-500">{m.slNo || "-"}</td>
                                         <td className="py-2.5 px-3 font-semibold text-gray-900 whitespace-nowrap">
                                             {m.name || "-"}
@@ -489,7 +551,8 @@ export default function AdminMembersPage() {
                                         <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                             <button
                                                 type="button"
-                                                onClick={() => {
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
                                                     setTransferMember(m);
                                                     const matchedSec = entitiesSectors.find(
                                                         (s) =>
@@ -948,6 +1011,51 @@ export default function AdminMembersPage() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+            {/* View Member Details Popup */}
+            {viewMember && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
+                            <div>
+                                <h3 className="text-base font-bold text-gray-900">
+                                    {viewMember.name || "Member Details"}
+                                </h3>
+                                <p className="text-[11px] text-gray-500">
+                                    {[viewMember.sector, viewMember.unit].filter(Boolean).join(" • ") || "No Sector/Unit"}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setViewMember(null)}
+                                className="p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 cursor-pointer"
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+                        <div className="p-5 grid grid-cols-2 gap-3 text-xs">
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Sl.No</span><span className="font-semibold text-gray-800">{viewMember.slNo || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Mobile</span><a href={viewMember.mobile ? `tel:${viewMember.mobile}` : undefined} className="font-mono font-semibold text-blue-600">{viewMember.mobile || "-"}</a></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">DOB</span><span className="font-semibold text-gray-800">{viewMember.dob || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Age</span><span className="font-semibold text-gray-800">{viewMember.age || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Education Type</span><span className="font-semibold text-gray-800">{viewMember.educationType || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Course</span><span className="font-semibold text-gray-800">{viewMember.course || "-"}</span></div>
+                            <div className="col-span-2"><span className="text-gray-400 block text-[10px] uppercase font-bold">Institution</span><span className="font-semibold text-gray-800">{viewMember.institution || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Job</span><span className="font-semibold text-gray-800">{viewMember.job || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Job Location</span><span className="font-semibold text-gray-800">{viewMember.jobLocation || "-"}</span></div>
+                            <div className="col-span-2"><span className="text-gray-400 block text-[10px] uppercase font-bold">Job Place</span><span className="font-semibold text-gray-800">{viewMember.jobPlace || "-"}</span></div>
+                        </div>
+                        <div className="px-5 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setViewMember(null)}
+                                className="px-4 py-2 rounded-xl bg-black text-white text-xs font-bold cursor-pointer"
+                            >
+                                Close
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}
