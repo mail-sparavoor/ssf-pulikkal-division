@@ -8,9 +8,13 @@ datasource db {
 }
 
 model Admin {
-  id       String @id @default(cuid())
-  username String @unique
-  password String
+  id          String  @id @default(cuid())
+  username    String  @unique
+  password    String
+  name        String?
+  designation String?
+  role        String  @default("SUPER_ADMIN")
+  permissions String? @db.LongText
 }
 
 model Campaign {

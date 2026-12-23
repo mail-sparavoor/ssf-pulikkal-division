@@ -58,6 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 { name: "Committee", href: "/admin/committee", icon: <Users size={18} /> },
                 { name: "Meetings", href: "/admin/meetings", icon: <Calendar size={18} /> },
                 { name: "Students Council", href: "/admin/councillors", icon: <Ticket size={18} /> },
+                { name: "Administration", href: "/admin/administration", icon: <Settings size={18} /> },
             ],
         },
         {
@@ -79,6 +80,20 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             ],
         },
     ];
+
+    const userRole = (session.user as any)?.role || "SUPER_ADMIN";
+    const userPermissions: string[] = (session.user as any)?.permissions || [];
+
+    const visibleGroups = menuGroups
+        .map((group) => ({
+            ...group,
+            items: group.items.filter((item) => {
+                if (userRole === "SUPER_ADMIN") return true;
+                if (item.href === "/admin/administration") return false;
+                return userPermissions.includes(item.href);
+            }),
+        }))
+        .filter((group) => group.items.length > 0);
 
 
     return (
@@ -114,7 +129,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
                     {/* Navigation */}
                     <nav className="flex-1 space-y-5 overflow-y-auto pr-1">
-                        {menuGroups.map((group) => (
+                        {visibleGroups.map((group) => (
                             <div key={group.label} className="space-y-1">
                                 <p
                                     className={cn(

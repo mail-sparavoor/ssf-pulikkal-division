@@ -32,9 +32,20 @@ export const authOptions: NextAuthOptions = {
 
                 if (!isValid) return null;
 
+                let parsedPermissions: string[] = [];
+                if (admin.permissions) {
+                    try {
+                        parsedPermissions = JSON.parse(admin.permissions);
+                    } catch {
+                        parsedPermissions = [];
+                    }
+                }
+
                 return {
                     id: admin.id,
-                    name: admin.username,
+                    name: admin.name || admin.username,
+                    role: admin.role || "SUPER_ADMIN",
+                    permissions: parsedPermissions,
                 };
             },
         }),
@@ -44,9 +55,18 @@ export const authOptions: NextAuthOptions = {
         error: "/admin/login",
     },
     callbacks: {
+        async jwt({ token, user }) {
+            if (user) {
+                token.role = (user as any).role || "SUPER_ADMIN";
+                token.permissions = (user as any).permissions || [];
+            }
+            return token;
+        },
         async session({ session, token }) {
             if (token && session.user) {
                 (session.user as any).id = token.sub;
+                (session.user as any).role = token.role || "SUPER_ADMIN";
+                (session.user as any).permissions = token.permissions || [];
             }
             return session;
         },
