@@ -493,20 +493,20 @@ export default function AdminMembersPage() {
                     <table className="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr className="bg-gray-50 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-500">
-                                <th className="py-3 px-3">Sl.No</th>
+                                {isSuperAdmin && <th className="py-3 px-3">Sl.No</th>}
                                 <th className="py-3 px-3">Name</th>
                                 <th className="py-3 px-3">Mobile</th>
-                                <th className="py-3 px-3">DOB</th>
-                                <th className="py-3 px-3">Age</th>
+                                {isSuperAdmin && <th className="py-3 px-3">DOB</th>}
+                                {isSuperAdmin && <th className="py-3 px-3">Age</th>}
                                 <th className="py-3 px-3">Sector</th>
                                 <th className="py-3 px-3">Unit</th>
-                                <th className="py-3 px-3">Education Type</th>
-                                <th className="py-3 px-3">Course</th>
-                                <th className="py-3 px-3">Institution</th>
-                                <th className="py-3 px-3">Job</th>
-                                <th className="py-3 px-3">Job Location</th>
-                                <th className="py-3 px-3">Job Place</th>
-                                <th className="py-3 px-3 text-right">Actions</th>
+                                {isSuperAdmin && <th className="py-3 px-3">Education Type</th>}
+                                {isSuperAdmin && <th className="py-3 px-3">Course</th>}
+                                {isSuperAdmin && <th className="py-3 px-3">Institution</th>}
+                                {isSuperAdmin && <th className="py-3 px-3">Job</th>}
+                                {isSuperAdmin && <th className="py-3 px-3">Job Location</th>}
+                                {isSuperAdmin && <th className="py-3 px-3">Job Place</th>}
+                                {isSuperAdmin && <th className="py-3 px-3 text-right">Actions</th>}
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-100">
@@ -531,31 +531,40 @@ export default function AdminMembersPage() {
                                         onClick={() => setViewMember(m)}
                                         className="hover:bg-gray-50/70 transition-colors cursor-pointer"
                                     >
-                                        <td className="py-2.5 px-3 text-gray-500">{m.slNo || "-"}</td>
+                                        {isSuperAdmin && <td className="py-2.5 px-3 text-gray-500">{m.slNo || "-"}</td>}
                                         <td className="py-2.5 px-3 font-semibold text-gray-900 whitespace-nowrap">
                                             {m.name || "-"}
                                         </td>
                                         <td className="py-2.5 px-3 font-mono text-gray-700 whitespace-nowrap">
                                             {m.mobile || "-"}
                                         </td>
-                                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">{m.dob || "-"}</td>
-                                        <td className="py-2.5 px-3 text-gray-600">{m.age || "-"}</td>
+                                        {isSuperAdmin && <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">{m.dob || "-"}</td>}
+                                        {isSuperAdmin && <td className="py-2.5 px-3 text-gray-600">{m.age || "-"}</td>}
                                         <td className="py-2.5 px-3 text-gray-700 whitespace-nowrap">{m.sector || "-"}</td>
                                         <td className="py-2.5 px-3 text-gray-700 whitespace-nowrap">{m.unit || "-"}</td>
-                                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
-                                            {m.educationType || "-"}
-                                        </td>
-                                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">{m.course || "-"}</td>
-                                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
-                                            {m.institution || "-"}
-                                        </td>
-                                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">{m.job || "-"}</td>
-                                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
-                                            {m.jobLocation || "-"}
-                                        </td>
-                                        <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
-                                            {m.jobPlace || "-"}
-                                        </td>
+                                        {isSuperAdmin && (
+                                            <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
+                                                {m.educationType || "-"}
+                                            </td>
+                                        )}
+                                        {isSuperAdmin && <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">{m.course || "-"}</td>}
+                                        {isSuperAdmin && (
+                                            <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
+                                                {m.institution || "-"}
+                                            </td>
+                                        )}
+                                        {isSuperAdmin && <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">{m.job || "-"}</td>}
+                                        {isSuperAdmin && (
+                                            <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
+                                                {m.jobLocation || "-"}
+                                            </td>
+                                        )}
+                                        {isSuperAdmin && (
+                                            <td className="py-2.5 px-3 text-gray-600 whitespace-nowrap">
+                                                {m.jobPlace || "-"}
+                                            </td>
+                                        )}
+                                        {isSuperAdmin && (
                                         <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                             <button
                                                 type="button"
@@ -577,6 +586,7 @@ export default function AdminMembersPage() {
                                                 <span>Transfer</span>
                                             </button>
                                         </td>
+                                        )}
                                     </tr>
                                 ))
                             )}
@@ -1044,16 +1054,23 @@ export default function AdminMembersPage() {
                             </button>
                         </div>
                         <div className="p-5 grid grid-cols-2 gap-3 text-xs">
-                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Sl.No</span><span className="font-semibold text-gray-800">{viewMember.slNo || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Name</span><span className="font-semibold text-gray-800">{viewMember.name || "-"}</span></div>
                             <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Mobile</span><a href={viewMember.mobile ? `tel:${viewMember.mobile}` : undefined} className="font-mono font-semibold text-blue-600">{viewMember.mobile || "-"}</a></div>
-                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">DOB</span><span className="font-semibold text-gray-800">{viewMember.dob || "-"}</span></div>
-                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Age</span><span className="font-semibold text-gray-800">{viewMember.age || "-"}</span></div>
-                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Education Type</span><span className="font-semibold text-gray-800">{viewMember.educationType || "-"}</span></div>
-                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Course</span><span className="font-semibold text-gray-800">{viewMember.course || "-"}</span></div>
-                            <div className="col-span-2"><span className="text-gray-400 block text-[10px] uppercase font-bold">Institution</span><span className="font-semibold text-gray-800">{viewMember.institution || "-"}</span></div>
-                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Job</span><span className="font-semibold text-gray-800">{viewMember.job || "-"}</span></div>
-                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Job Location</span><span className="font-semibold text-gray-800">{viewMember.jobLocation || "-"}</span></div>
-                            <div className="col-span-2"><span className="text-gray-400 block text-[10px] uppercase font-bold">Job Place</span><span className="font-semibold text-gray-800">{viewMember.jobPlace || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Sector</span><span className="font-semibold text-gray-800">{viewMember.sector || "-"}</span></div>
+                            <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Unit</span><span className="font-semibold text-gray-800">{viewMember.unit || "-"}</span></div>
+                            {isSuperAdmin && (
+                                <>
+                                    <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Sl.No</span><span className="font-semibold text-gray-800">{viewMember.slNo || "-"}</span></div>
+                                    <div><span className="text-gray-400 block text-[10px] uppercase font-bold">DOB</span><span className="font-semibold text-gray-800">{viewMember.dob || "-"}</span></div>
+                                    <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Age</span><span className="font-semibold text-gray-800">{viewMember.age || "-"}</span></div>
+                                    <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Education Type</span><span className="font-semibold text-gray-800">{viewMember.educationType || "-"}</span></div>
+                                    <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Course</span><span className="font-semibold text-gray-800">{viewMember.course || "-"}</span></div>
+                                    <div className="col-span-2"><span className="text-gray-400 block text-[10px] uppercase font-bold">Institution</span><span className="font-semibold text-gray-800">{viewMember.institution || "-"}</span></div>
+                                    <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Job</span><span className="font-semibold text-gray-800">{viewMember.job || "-"}</span></div>
+                                    <div><span className="text-gray-400 block text-[10px] uppercase font-bold">Job Location</span><span className="font-semibold text-gray-800">{viewMember.jobLocation || "-"}</span></div>
+                                    <div className="col-span-2"><span className="text-gray-400 block text-[10px] uppercase font-bold">Job Place</span><span className="font-semibold text-gray-800">{viewMember.jobPlace || "-"}</span></div>
+                                </>
+                            )}
                         </div>
                         <div className="px-5 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
                             <button
