@@ -620,9 +620,106 @@ export default function AdminCommitteePage() {
                 )}
             </div>
 
-            {/* Table */}
+            {/* Table & Mobile Cards */}
             <div className="bg-white border border-gray-100 rounded-2xl shadow-2xs overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile Card View */}
+                <div className="md:hidden divide-y divide-gray-100">
+                    {loading ? (
+                        <div className="py-12 text-center text-gray-400 text-xs">
+                            <Loader2 size={20} className="animate-spin mx-auto mb-2" />
+                            Loading committee...
+                        </div>
+                    ) : members.length === 0 ? (
+                        <div className="py-12 text-center text-gray-400 text-xs">
+                            <Users size={24} className="mx-auto mb-2 text-gray-300" />
+                            No committee members found.
+                        </div>
+                    ) : (
+                        members.map((m, idx) => (
+                            <div key={m.id} className="p-4 space-y-2">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="flex items-start gap-2.5">
+                                        {isSuperAdmin && (
+                                            <input
+                                                type="checkbox"
+                                                checked={selectedIds.includes(m.id)}
+                                                onChange={(e) => {
+                                                    if (e.target.checked) {
+                                                        setSelectedIds((prev) => [...prev, m.id]);
+                                                    } else {
+                                                        setSelectedIds((prev) =>
+                                                            prev.filter((id) => id !== m.id)
+                                                        );
+                                                    }
+                                                }}
+                                                className="mt-1 rounded border-gray-300 cursor-pointer"
+                                            />
+                                        )}
+                                        <div>
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <span className="text-xs text-gray-400 font-mono">
+                                                    {idx + 1}.
+                                                </span>
+                                                <span className="text-sm font-bold text-gray-900">
+                                                    {m.name}
+                                                </span>
+                                            </div>
+                                            <span
+                                                className={`inline-flex mt-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                                    m.designation.toLowerCase() === "secretariat member"
+                                                        ? "bg-amber-100 text-amber-800"
+                                                        : "bg-gray-100 text-gray-800"
+                                                }`}
+                                            >
+                                                {m.designation}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {isSuperAdmin && (
+                                        <div className="inline-flex items-center gap-1 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => openEdit(m)}
+                                                className="p-1.5 rounded-lg border border-gray-200 bg-white text-gray-600 cursor-pointer"
+                                                title="Edit"
+                                            >
+                                                <Edit2 size={13} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDelete(m)}
+                                                className="p-1.5 rounded-lg border border-gray-200 bg-white text-red-600 cursor-pointer"
+                                                title="Delete"
+                                            >
+                                                <Trash2 size={13} />
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600 pl-0.5">
+                                    <a
+                                        href={`tel:${m.mobile}`}
+                                        className="inline-flex items-center gap-1 font-mono text-blue-600"
+                                    >
+                                        <Phone size={11} />
+                                        {m.mobile}
+                                    </a>
+                                    <span className="inline-flex items-center gap-1 text-gray-500">
+                                        <MapPin size={11} />
+                                        {activeTab === "UNIT" && m.unit
+                                            ? `${m.unit} (${m.sector})`
+                                            : m.sector}
+                                    </span>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr className="bg-gray-50 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-500">

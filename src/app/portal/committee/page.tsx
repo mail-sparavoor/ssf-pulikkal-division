@@ -345,9 +345,62 @@ export default function PortalCommitteePage() {
                 </div>
             </div>
 
-            {/* Table */}
+            {/* Table & Mobile Cards */}
             <div className="bg-white border border-gray-100 rounded-2xl shadow-2xs overflow-hidden">
-                <div className="overflow-x-auto">
+                {/* Mobile Card View */}
+                <div className="md:hidden divide-y divide-gray-100">
+                    {loading ? (
+                        <div className="py-12 text-center text-gray-400 text-xs">
+                            <Loader2 size={20} className="animate-spin mx-auto mb-2" />
+                            Loading committee...
+                        </div>
+                    ) : members.length === 0 ? (
+                        <div className="py-12 text-center text-gray-400 text-xs">
+                            <Users size={24} className="mx-auto mb-2 text-gray-300" />
+                            No committee members found.
+                        </div>
+                    ) : (
+                        members.map((m, idx) => (
+                            <div key={m.id} className="p-4 space-y-2">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="text-xs text-gray-400 font-mono">
+                                        {idx + 1}.
+                                    </span>
+                                    <span className="text-sm font-bold text-gray-900">
+                                        {m.name}
+                                    </span>
+                                    <span
+                                        className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                            m.designation.toLowerCase() === "secretariat member"
+                                                ? "bg-amber-100 text-amber-800"
+                                                : "bg-gray-100 text-gray-800"
+                                        }`}
+                                    >
+                                        {m.designation}
+                                    </span>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3 text-xs text-gray-600">
+                                    <a
+                                        href={`tel:${m.mobile}`}
+                                        className="inline-flex items-center gap-1 font-mono text-blue-600"
+                                    >
+                                        <Phone size={11} />
+                                        {m.mobile}
+                                    </a>
+                                    <span className="inline-flex items-center gap-1 text-gray-500">
+                                        <MapPin size={11} />
+                                        {activeTab === "UNIT" && m.unit
+                                            ? `${m.unit} (${m.sector})`
+                                            : m.sector}
+                                    </span>
+                                </div>
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                {/* Desktop Table View */}
+                <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                         <thead>
                             <tr className="bg-gray-50 border-b border-gray-100 text-[11px] font-bold uppercase tracking-wider text-gray-500">
