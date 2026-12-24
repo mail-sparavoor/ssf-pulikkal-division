@@ -297,8 +297,11 @@ model Member {
   institution   String?
   job           String?
   jobLocation   String?
-  jobPlace      String?
-  createdAt     DateTime @default(now())
+  jobPlace          String?
+  pinHash           String?
+  pushSubscriptions PushSubscription[]
+  feedbacks         MemberFeedback[]
+  createdAt         DateTime           @default(now())
   updatedAt     DateTime @updatedAt
 
   @@index([sector])
@@ -333,9 +336,11 @@ model Meeting {
   date        String
   time        String
   location    String
-  agendas     String              @db.LongText
-  attendances MeetingAttendance[]
-  createdAt   DateTime            @default(now())
+  agendas      String               @db.LongText
+  attendances  MeetingAttendance[]
+  feedbacks    MemberFeedback[]
+  remindersLog MeetingReminderLog[]
+  createdAt    DateTime             @default(now())
   updatedAt   DateTime            @updatedAt
 }
 
@@ -353,4 +358,48 @@ model MeetingAttendance {
   updatedAt         DateTime @updatedAt
 
   @@index([meetingId])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  memberId  String   @map("member_id")
+  endpoint  String   @db.Text
+  p256dh    String   @db.Text
+  auth      String
+  userAgent String?  @map("user_agent") @db.Text
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([memberId])
+  @@map("push_subscriptions")
+}
+
+model MemberFeedback {
+  id         String   @id @default(cuid())
+  memberId   String   @map("member_id")
+  meetingId  String?  @map("meeting_id")
+  category   String   @default("general")
+  message    String   @db.Text
+  status     String   @default("pending")
+  adminReply String?  @map("admin_reply") @db.Text
+  member     Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  meeting    Meeting? @relation(fields: [meetingId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([memberId])
+  @@index([meetingId])
+  @@index([status])
+  @@map("member_feedback")
+}
+
+model MeetingReminderLog {
+  id           String   @id @default(cuid())
+  meetingId    String   @map("meeting_id")
+  reminderType String   @map("reminder_type")
+  sentAt       DateTime @default(now()) @map("sent_at")
+  meeting      Meeting  @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+
+  @@unique([meetingId, reminderType])
+  @@index([meetingId])
+  @@map("meeting_reminders_log")
 }

@@ -23,6 +23,12 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://ssfpulikkal.vercel.app"),
   title: "SSF Pulikkal Division",
   description: "Official website of SSF Pulikkal Division. Empowering the society through moral excellence.",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "SSF Pulikkal",
+  },
   icons: {
     icon: "/portal-icon.png",
     shortcut: "/portal-icon.png",

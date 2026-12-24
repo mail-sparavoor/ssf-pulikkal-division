@@ -1,0 +1,49 @@
+import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
+import { getMemberSession } from "@/lib/memberAuth";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+    const session = await getMemberSession();
+    if (!session) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const digits = (session.mobile || "").replace(/\D/g, "").slice(-10);
+
+    const meetings = await prisma.meeting.findMany({
+        orderBy: { date: "desc" },
+        include: {
+            attendances: true,
+        },
+    });
+
+    const formatted = meetings.map((m) => {
+        let parsedAgendas = [];
+        try {
+            parsedAgendas = JSON.parse(m.agendas || "[]");
+        } catch {
+            parsedAgendas = [];
+        }
+
+        const myAtt = m.attendances.find((a) => {
+            const aDigits = (a.mobile || "").replace(/\D/g, "").slice(-10);
+            if (digits && aDigits && digits === aDigits) return true;
+            return a.name.trim().toLowerCase() === session.name.trim().toLowerCase();
+        });
+
+        return {
+            id: m.id,
+            name: m.name,
+            meetingType: m.meetingType,
+            date: m.date,
+            time: m.time,
+            location: m.location,
+            agendas: parsedAgendas,
+            myStatus: myAtt ? (myAtt.status as "PRESENT" | "ABSENT") : null,
+        };
+    });
+
+    return NextResponse.json({ meetings: formatted });
+}

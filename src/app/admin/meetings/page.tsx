@@ -208,6 +208,11 @@ export default function AdminMeetingsPage() {
             });
         }
         lines.push("", "_കൃത്യ സമയം പാലിക്കുക_");
+        if (typeof window !== "undefined") {
+            lines.push("", `${window.location.origin}/app/meetings/${m.id}`);
+        } else {
+            lines.push("", `https://ssfpulikkaldivision.online/app/meetings/${m.id}`);
+        }
         return lines.join("\n");
     };
 
@@ -501,6 +506,34 @@ export default function AdminMeetingsPage() {
                                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 cursor-pointer"
                                     >
                                         <span>View Agenda</span>
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={async () => {
+                                            try {
+                                                const res = await fetch("/api/push/send", {
+                                                    method: "POST",
+                                                    headers: { "Content-Type": "application/json" },
+                                                    body: JSON.stringify({
+                                                        title: `Reminder: ${m.name}`,
+                                                        body: `${m.date} • ${m.time} at ${m.location}`,
+                                                        url: `/app/meetings/${m.id}`,
+                                                    }),
+                                                });
+                                                const d = await res.json();
+                                                if (res.ok) {
+                                                    alert(`Reminder sent (${d.sent || 0} devices).`);
+                                                } else {
+                                                    alert(d.error || "Failed to send reminder");
+                                                }
+                                            } catch {
+                                                alert("Failed to send reminder");
+                                            }
+                                        }}
+                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 cursor-pointer"
+                                    >
+                                        <span>Send Reminder</span>
                                     </button>
 
                                     <button
