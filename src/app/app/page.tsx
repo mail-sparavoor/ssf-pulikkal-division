@@ -202,7 +202,7 @@ export default function AppHomePage() {
                             Division Office Access
                         </p>
                     </div>
-                    <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
                         <Link
                             href="/app/office/members"
                             className="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors"
@@ -214,6 +214,12 @@ export default function AppHomePage() {
                             className="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors"
                         >
                             Committee
+                        </Link>
+                        <Link
+                            href="/app/office/meetings"
+                            className="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors"
+                        >
+                            Meetings
                         </Link>
                         <Link
                             href="/app/office/inbox"
