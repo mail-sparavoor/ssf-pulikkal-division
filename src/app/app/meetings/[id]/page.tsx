@@ -4,7 +4,7 @@ import { useState, useEffect, use } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AppShell from "@/components/app/AppShell";
-import { ArrowLeft, Calendar, Clock, MapPin, CheckCircle2, XCircle, Loader2 } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, MapPin, Loader2, CalendarPlus } from "lucide-react";
 
 interface AppMeeting {
     id: string;
@@ -15,6 +15,32 @@ interface AppMeeting {
     location: string;
     agendas: Array<{ title: string; subItems?: string[] }>;
     myStatus: "PRESENT" | "ABSENT" | null;
+}
+
+function getGoogleCalendarUrl(m: AppMeeting) {
+    const cleanDate = (m.date || "").replace(/-/g, "");
+    let hours = 9;
+    let minutes = 0;
+    const match = (m.time || "").match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+    if (match) {
+        hours = parseInt(match[1], 10);
+        minutes = parseInt(match[2], 10);
+        const meridiem = (match[3] || "").toUpperCase();
+        if (meridiem === "PM" && hours < 12) hours += 12;
+        if (meridiem === "AM" && hours === 12) hours = 0;
+    }
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const start = `${cleanDate}T${pad(hours)}${pad(minutes)}00`;
+    const end = `${cleanDate}T${pad((hours + 1) % 24)}${pad(minutes)}00`;
+    const agendaText = (m.agendas || []).map((a, i) => `${i + 1}. ${a.title}`).join("\n");
+    const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: `${m.name} (${m.meetingType})`,
+        dates: `${start}/${end}`,
+        location: m.location || "",
+        details: agendaText ? `Agenda:\n${agendaText}` : "SSF Pulikkal Division Meeting",
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 export default function AppMeetingDetailPage({
@@ -97,19 +123,28 @@ export default function AppMeetingDetailPage({
                             </span>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 pt-2">
+                        <div className="grid grid-cols-3 gap-2 pt-2">
                             <Link
                                 href="/app/feedback"
-                                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100"
+                                className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100"
                             >
-                                <span>Request Leave</span>
+                                <span>Leave</span>
                             </Link>
                             <Link
                                 href="/app/feedback"
-                                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100"
+                                className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100"
                             >
-                                <span>Suggest Agenda</span>
+                                <span>Agenda</span>
                             </Link>
+                            <a
+                                href={getGoogleCalendarUrl(meeting)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100"
+                            >
+                                <CalendarPlus size={13} />
+                                <span>Calendar</span>
+                            </a>
                         </div>
                     </div>
 

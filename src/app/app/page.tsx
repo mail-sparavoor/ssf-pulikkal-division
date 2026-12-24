@@ -16,6 +16,7 @@ import {
     CalendarOff,
     ListPlus,
     X,
+    CalendarPlus,
 } from "lucide-react";
 
 interface AppMeeting {
@@ -27,6 +28,37 @@ interface AppMeeting {
     location: string;
     agendas: Array<{ title: string; subItems?: string[] }>;
     myStatus: "PRESENT" | "ABSENT" | null;
+}
+
+function getGoogleCalendarUrl(m: AppMeeting) {
+    const cleanDate = (m.date || "").replace(/-/g, "");
+    let hours = 9;
+    let minutes = 0;
+    const match = (m.time || "").match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+    if (match) {
+        hours = parseInt(match[1], 10);
+        minutes = parseInt(match[2], 10);
+        const meridiem = (match[3] || "").toUpperCase();
+        if (meridiem === "PM" && hours < 12) hours += 12;
+        if (meridiem === "AM" && hours === 12) hours = 0;
+    }
+    const pad = (n: number) => String(n).padStart(2, "0");
+    const start = `${cleanDate}T${pad(hours)}${pad(minutes)}00`;
+    const endHours = (hours + 1) % 24;
+    const end = `${cleanDate}T${pad(endHours)}${pad(minutes)}00`;
+
+    const agendaText = (m.agendas || [])
+        .map((a, i) => `${i + 1}. ${a.title}`)
+        .join("\n");
+
+    const params = new URLSearchParams({
+        action: "TEMPLATE",
+        text: `${m.name} (${m.meetingType})`,
+        dates: `${start}/${end}`,
+        location: m.location || "",
+        details: agendaText ? `Agenda:\n${agendaText}` : "SSF Pulikkal Division Meeting",
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
 }
 
 function urlBase64ToUint8Array(base64String: string) {
@@ -315,17 +347,17 @@ export default function AppHomePage() {
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-2 pt-1">
+                            <div className="grid grid-cols-3 gap-2 pt-1">
                                 <button
                                     type="button"
                                     onClick={() => {
                                         setActionModal({ meeting: m, category: "leave" });
                                         setActionMessage("");
                                     }}
-                                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold cursor-pointer bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 transition-colors"
+                                    className="flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold cursor-pointer bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 transition-colors"
                                 >
-                                    <CalendarOff size={14} />
-                                    <span>Request Leave</span>
+                                    <CalendarOff size={13} />
+                                    <span>Leave</span>
                                 </button>
                                 <button
                                     type="button"
@@ -333,11 +365,20 @@ export default function AppHomePage() {
                                         setActionModal({ meeting: m, category: "agenda" });
                                         setActionMessage("");
                                     }}
-                                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold cursor-pointer bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100 transition-colors"
+                                    className="flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold cursor-pointer bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100 transition-colors"
                                 >
-                                    <ListPlus size={14} />
-                                    <span>Suggest Agenda</span>
+                                    <ListPlus size={13} />
+                                    <span>Agenda</span>
                                 </button>
+                                <a
+                                    href={getGoogleCalendarUrl(m)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100 transition-colors"
+                                >
+                                    <CalendarPlus size={13} />
+                                    <span>Calendar</span>
+                                </a>
                             </div>
                         </div>
                     ))
