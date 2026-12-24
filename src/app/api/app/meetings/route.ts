@@ -12,7 +12,30 @@ export async function GET() {
 
     const digits = (session.mobile || "").replace(/\D/g, "").slice(-10);
 
+    const divisionRole = digits
+        ? await prisma.committeeMember.findFirst({
+              where: {
+                  committeeType: "DIVISION",
+                  mobile: { contains: digits },
+              },
+          })
+        : null;
+
+    if (!divisionRole) {
+        return NextResponse.json({ meetings: [] });
+    }
+
+    const isSecretariat =
+        divisionRole.designation.trim().toLowerCase() !== "executive member";
+
+    const allowedMeetingTypes = isSecretariat
+        ? ["Secretariat", "Executive"]
+        : ["Executive"];
+
     const meetings = await prisma.meeting.findMany({
+        where: {
+            meetingType: { in: allowedMeetingTypes },
+        },
         orderBy: { date: "desc" },
         include: {
             attendances: true,
