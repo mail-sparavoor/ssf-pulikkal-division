@@ -193,25 +193,36 @@ export default function AppHomePage() {
                 </p>
             </div>
 
-            {/* Admin Panel Shortcut for President & General Secretary */}
+            {/* Office Tools for President & General Secretary */}
             {hasAdminAccess && (
-                <Link
-                    href="/admin/dashboard"
-                    className="flex items-center justify-between bg-zinc-900 text-white rounded-2xl p-4 shadow-2xs hover:bg-black transition-colors"
-                >
-                    <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-xl bg-white/10">
-                            <Shield size={18} />
-                        </div>
-                        <div>
-                            <p className="text-xs font-bold">Admin Panel Access</p>
-                            <p className="text-[11px] text-zinc-300">
-                                Open your granted Administration modules
-                            </p>
-                        </div>
+                <div className="bg-zinc-900 text-white rounded-2xl p-4 space-y-3">
+                    <div className="flex items-center gap-2">
+                        <Shield size={16} className="text-amber-400" />
+                        <p className="text-xs font-bold uppercase tracking-wider">
+                            Division Office Access
+                        </p>
                     </div>
-                    <ChevronRight size={16} className="text-zinc-400" />
-                </Link>
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                        <Link
+                            href="/app/office/members"
+                            className="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors"
+                        >
+                            Members
+                        </Link>
+                        <Link
+                            href="/app/office/committee"
+                            className="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors"
+                        >
+                            Committee
+                        </Link>
+                        <Link
+                            href="/app/office/inbox"
+                            className="py-2.5 px-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition-colors"
+                        >
+                            Inbox
+                        </Link>
+                    </div>
+                </div>
             )}
 
             {/* Enable Notifications Banner */}
