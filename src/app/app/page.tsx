@@ -9,11 +9,13 @@ import {
     Calendar,
     Clock,
     MapPin,
-    CheckCircle2,
-    XCircle,
     Loader2,
     ChevronRight,
     Info,
+    Shield,
+    CalendarOff,
+    ListPlus,
+    X,
 } from "lucide-react";
 
 interface AppMeeting {
@@ -47,11 +49,19 @@ export default function AppHomePage() {
         unit?: string | null;
     } | null>(null);
     const [roleLabel, setRoleLabel] = useState("");
+    const [hasAdminAccess, setHasAdminAccess] = useState(false);
     const [vapidKey, setVapidKey] = useState("");
     const [meetings, setMeetings] = useState<AppMeeting[]>([]);
     const [notifStatus, setNotifStatus] = useState<"default" | "granted" | "denied" | "unsupported">("default");
     const [subscribing, setSubscribing] = useState(false);
-    const [rsvpLoading, setRsvpLoading] = useState<string | null>(null);
+
+    // Leave / Agenda modal
+    const [actionModal, setActionModal] = useState<{
+        meeting: AppMeeting;
+        category: "leave" | "agenda";
+    } | null>(null);
+    const [actionMessage, setActionMessage] = useState("");
+    const [submittingAction, setSubmittingAction] = useState(false);
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -63,6 +73,7 @@ export default function AppHomePage() {
             }
             const meData = await meRes.json();
             setMember(meData.member);
+            setHasAdminAccess(Boolean(meData.hasAdminAccess));
             setVapidKey(meData.vapidPublicKey || "");
             if (Array.isArray(meData.committeeRoles) && meData.committeeRoles.length > 0) {
                 const r = meData.committeeRoles[0];
@@ -125,21 +136,31 @@ export default function AppHomePage() {
         }
     };
 
-    const handleRsvp = async (meetingId: string, status: "PRESENT" | "ABSENT") => {
-        setRsvpLoading(meetingId);
+    const handleSubmitAction = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!actionModal || !actionMessage.trim()) return;
+        setSubmittingAction(true);
         try {
-            const res = await fetch("/api/app/rsvp", {
+            const res = await fetch("/api/app/feedback", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ meetingId, status }),
+                body: JSON.stringify({
+                    category: actionModal.category,
+                    meetingId: actionModal.meeting.id,
+                    message: actionMessage.trim(),
+                }),
             });
             if (res.ok) {
-                setMeetings((prev) =>
-                    prev.map((m) => (m.id === meetingId ? { ...m, myStatus: status } : m))
+                setActionModal(null);
+                setActionMessage("");
+                alert(
+                    actionModal.category === "leave"
+                        ? "Leave request submitted!"
+                        : "Agenda suggestion submitted!"
                 );
             }
         } finally {
-            setRsvpLoading(null);
+            setSubmittingAction(false);
         }
     };
 
@@ -171,6 +192,27 @@ export default function AppHomePage() {
                     {roleLabel || [member?.sector, member?.unit].filter(Boolean).join(" • ") || "SSF Pulikkal Division"}
                 </p>
             </div>
+
+            {/* Admin Panel Shortcut for President & General Secretary */}
+            {hasAdminAccess && (
+                <Link
+                    href="/admin/dashboard"
+                    className="flex items-center justify-between bg-zinc-900 text-white rounded-2xl p-4 shadow-2xs hover:bg-black transition-colors"
+                >
+                    <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-xl bg-white/10">
+                            <Shield size={18} />
+                        </div>
+                        <div>
+                            <p className="text-xs font-bold">Admin Panel Access</p>
+                            <p className="text-[11px] text-zinc-300">
+                                Open your granted Administration modules
+                            </p>
+                        </div>
+                    </div>
+                    <ChevronRight size={16} className="text-zinc-400" />
+                </Link>
+            )}
 
             {/* Enable Notifications Banner */}
             {notifStatus !== "granted" && (
@@ -259,35 +301,85 @@ export default function AppHomePage() {
                             <div className="grid grid-cols-2 gap-2 pt-1">
                                 <button
                                     type="button"
-                                    disabled={rsvpLoading === m.id}
-                                    onClick={() => handleRsvp(m.id, "PRESENT")}
-                                    className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                                        m.myStatus === "PRESENT"
-                                            ? "bg-emerald-600 text-white"
-                                            : "bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100"
-                                    }`}
+                                    onClick={() => {
+                                        setActionModal({ meeting: m, category: "leave" });
+                                        setActionMessage("");
+                                    }}
+                                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold cursor-pointer bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 transition-colors"
                                 >
-                                    <CheckCircle2 size={14} />
-                                    <span>Attending</span>
+                                    <CalendarOff size={14} />
+                                    <span>Request Leave</span>
                                 </button>
                                 <button
                                     type="button"
-                                    disabled={rsvpLoading === m.id}
-                                    onClick={() => handleRsvp(m.id, "ABSENT")}
-                                    className={`flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                                        m.myStatus === "ABSENT"
-                                            ? "bg-red-600 text-white"
-                                            : "bg-gray-50 border border-gray-200 text-gray-700 hover:bg-gray-100"
-                                    }`}
+                                    onClick={() => {
+                                        setActionModal({ meeting: m, category: "agenda" });
+                                        setActionMessage("");
+                                    }}
+                                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold cursor-pointer bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100 transition-colors"
                                 >
-                                    <XCircle size={14} />
-                                    <span>Not Attending</span>
+                                    <ListPlus size={14} />
+                                    <span>Suggest Agenda</span>
                                 </button>
                             </div>
                         </div>
                     ))
                 )}
             </div>
+
+            {actionModal && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-sm overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+                            <h3 className="text-sm font-bold text-gray-900">
+                                {actionModal.category === "leave"
+                                    ? "Request Leave"
+                                    : "Suggest Agenda Item"}
+                            </h3>
+                            <button
+                                type="button"
+                                onClick={() => setActionModal(null)}
+                                className="p-1 rounded-lg text-gray-400 hover:text-gray-700 cursor-pointer"
+                            >
+                                <X size={16} />
+                            </button>
+                        </div>
+                        <form onSubmit={handleSubmitAction} className="p-4 space-y-3 text-xs">
+                            <p className="text-gray-500 font-medium">
+                                Meeting: <span className="text-gray-900 font-bold">{actionModal.meeting.name}</span>
+                            </p>
+                            <textarea
+                                rows={3}
+                                required
+                                value={actionMessage}
+                                onChange={(e) => setActionMessage(e.target.value)}
+                                placeholder={
+                                    actionModal.category === "leave"
+                                        ? "Reason for leave..."
+                                        : "Agenda item to suggest..."
+                                }
+                                className="w-full border border-gray-200 rounded-xl p-3 text-xs focus:outline-none focus:border-black"
+                            />
+                            <div className="flex justify-end gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setActionModal(null)}
+                                    className="px-3 py-2 rounded-xl text-gray-600 font-semibold hover:bg-gray-100 cursor-pointer"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={submittingAction || !actionMessage.trim()}
+                                    className="px-4 py-2 rounded-xl bg-black text-white font-bold disabled:opacity-50 cursor-pointer"
+                                >
+                                    {submittingAction ? "Submitting..." : "Submit"}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
         </AppShell>
     );
 }

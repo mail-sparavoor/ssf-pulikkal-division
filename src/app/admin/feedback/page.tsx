@@ -96,6 +96,8 @@ export default function AdminFeedbackPage() {
                     className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white cursor-pointer"
                 >
                     <option value="ALL">All Categories</option>
+                    <option value="leave">Leave Request</option>
+                    <option value="agenda">Agenda Suggestion</option>
                     <option value="suggestion">Suggestion</option>
                     <option value="complaint">Complaint</option>
                     <option value="report">Report</option>

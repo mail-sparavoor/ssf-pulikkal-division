@@ -98,32 +98,18 @@ export default function AppMeetingDetailPage({
                         </div>
 
                         <div className="grid grid-cols-2 gap-2 pt-2">
-                            <button
-                                type="button"
-                                disabled={rsvpLoading}
-                                onClick={() => handleRsvp("PRESENT")}
-                                className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
-                                    meeting.myStatus === "PRESENT"
-                                        ? "bg-emerald-600 text-white"
-                                        : "bg-gray-50 border border-gray-200 text-gray-700"
-                                }`}
+                            <Link
+                                href="/app/feedback"
+                                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100"
                             >
-                                <CheckCircle2 size={14} />
-                                <span>Attending</span>
-                            </button>
-                            <button
-                                type="button"
-                                disabled={rsvpLoading}
-                                onClick={() => handleRsvp("ABSENT")}
-                                className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer ${
-                                    meeting.myStatus === "ABSENT"
-                                        ? "bg-red-600 text-white"
-                                        : "bg-gray-50 border border-gray-200 text-gray-700"
-                                }`}
+                                <span>Request Leave</span>
+                            </Link>
+                            <Link
+                                href="/app/feedback"
+                                className="flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100"
                             >
-                                <XCircle size={14} />
-                                <span>Not Attending</span>
-                            </button>
+                                <span>Suggest Agenda</span>
+                            </Link>
                         </div>
                     </div>
 

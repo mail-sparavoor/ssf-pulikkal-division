@@ -33,9 +33,15 @@ export async function GET() {
           })
         : [];
 
+    const isPresidentOrGenSec = committeeRoles.some((r) => {
+        const d = r.designation.trim().toLowerCase();
+        return d === "president" || d === "general secretary";
+    });
+
     return NextResponse.json({
         member,
         committeeRoles,
+        hasAdminAccess: isPresidentOrGenSec,
         vapidPublicKey: process.env.VAPID_PUBLIC_KEY || "",
     });
 }
