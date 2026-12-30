@@ -23,21 +23,34 @@ async function getMemberPortfolio() {
     };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
     const ctx = await getMemberPortfolio();
     if (!ctx) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const { portfolio, memberName, memberMobile } = ctx;
+    const d = ctx.portfolio.trim().toLowerCase();
+    const isTopLeader = d === "president" || d === "general secretary";
+    const { searchParams } = new URL(request.url);
+    const requestedPortfolio = (searchParams.get("portfolio") || "").trim();
 
-    // Auto-ensure Chairman (the Secretary) exists in directorateMembers if none yet
+    const portfolio =
+        isTopLeader && requestedPortfolio
+            ? requestedPortfolio
+            : isTopLeader
+              ? "ALL"
+              : ctx.portfolio;
+    const { memberName, memberMobile } = ctx;
+
+    const memberWhere = portfolio === "ALL" ? {} : { portfolio };
+
+    // Auto-ensure Chairman (the Secretary) exists in directorateMembers if none yet (for non-ALL)
     const existingMembers = await prisma.directorateMember.findMany({
-        where: { portfolio },
-        orderBy: [{ createdAt: "asc" }],
+        where: memberWhere,
+        orderBy: [{ portfolio: "asc" }, { createdAt: "asc" }],
     });
 
-    if (existingMembers.length === 0) {
+    if (portfolio !== "ALL" && !isTopLeader && existingMembers.length === 0) {
         const chairman = await prisma.directorateMember.create({
             data: {
                 portfolio,
@@ -51,15 +64,21 @@ export async function GET() {
 
     const [sectorSecretaries, unitSecretaries, projectsRaw, sectors] = await Promise.all([
         prisma.committeeMember.findMany({
-            where: { committeeType: "SECTOR", designation: portfolio },
+            where: {
+                committeeType: "SECTOR",
+                ...(portfolio !== "ALL" ? { designation: portfolio } : {}),
+            },
             orderBy: [{ sector: "asc" }, { name: "asc" }],
         }),
         prisma.committeeMember.findMany({
-            where: { committeeType: "UNIT", designation: portfolio },
+            where: {
+                committeeType: "UNIT",
+                ...(portfolio !== "ALL" ? { designation: portfolio } : {}),
+            },
             orderBy: [{ sector: "asc" }, { unit: "asc" }, { name: "asc" }],
         }),
         prisma.directorateProject.findMany({
-            where: { portfolio },
+            where: memberWhere,
             orderBy: { createdAt: "desc" },
         }),
         prisma.sector.findMany({
