@@ -13,6 +13,8 @@ import {
     Loader2,
     Check,
     X,
+    Edit2,
+    ExternalLink,
 } from "lucide-react";
 
 interface DirectorateMember {
@@ -61,8 +63,10 @@ export default function AppDirectoratePage() {
     const [memberForm, setMemberForm] = useState({ name: "", mobile: "", role: "Member" });
     const [savingMember, setSavingMember] = useState(false);
 
-    // Add project modal
+    // Add / Edit project modal
     const [showAddProject, setShowAddProject] = useState(false);
+    const [editingProject, setEditingProject] = useState<DirectorateProject | null>(null);
+    const [activeProject, setActiveProject] = useState<DirectorateProject | null>(null);
     const [projectForm, setProjectForm] = useState({
         title: "",
         description: "",
@@ -115,17 +119,22 @@ export default function AppDirectoratePage() {
         }
     };
 
-    const handleAddProject = async (e: React.FormEvent) => {
+    const handleSaveProject = async (e: React.FormEvent) => {
         e.preventDefault();
         setSavingProject(true);
         try {
             const res = await fetch("/api/app/directorate", {
-                method: "POST",
+                method: editingProject ? "PUT" : "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "add_project", ...projectForm }),
+                body: JSON.stringify(
+                    editingProject
+                        ? { projectId: editingProject.id, ...projectForm }
+                        : { action: "add_project", ...projectForm }
+                ),
             });
             if (res.ok) {
                 setShowAddProject(false);
+                setEditingProject(null);
                 setProjectForm({ title: "", description: "", targetLevel: "SECTOR" });
                 await loadData();
             }
@@ -143,6 +152,9 @@ export default function AppDirectoratePage() {
         setProjects((prev) =>
             prev.map((p) => (p.id === project.id ? { ...p, progress: nextProgress } : p))
         );
+        if (activeProject?.id === project.id) {
+            setActiveProject({ ...project, progress: nextProgress });
+        }
         await fetch("/api/app/directorate", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -345,92 +357,78 @@ export default function AppDirectoratePage() {
                             No projects added yet.
                         </div>
                     ) : (
-                        projects.map((p) => (
-                            <div key={p.id} className="bg-white border border-gray-100 rounded-2xl p-4 space-y-3">
-                                <div className="flex items-start justify-between gap-2">
-                                    <div>
-                                        <span
-                                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase mb-1 ${
-                                                p.targetLevel === "SECTOR"
-                                                    ? "bg-purple-100 text-purple-800"
-                                                    : "bg-emerald-100 text-emerald-800"
-                                            }`}
-                                        >
-                                            {p.targetLevel === "SECTOR" ? "Sector Project" : "Unit Project"}
-                                        </span>
-                                        <h3 className="text-sm font-bold text-gray-900">{p.title}</h3>
-                                        {p.description && (
-                                            <p className="text-xs text-gray-500 mt-0.5">{p.description}</p>
-                                        )}
-                                    </div>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleDelete("project", p.id)}
-                                        className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
-                                    >
-                                        <Trash2 size={14} />
-                                    </button>
-                                </div>
+                        projects.map((p) => {
+                            const totalUnits = sectors.reduce((sum, s) => sum + s.unitCount, 0);
+                            const completedCount =
+                                p.targetLevel === "SECTOR"
+                                    ? sectors.filter((s) => Boolean(p.progress[s.name])).length
+                                    : sectors.reduce((sum, s) => sum + Number(p.progress[s.name] || 0), 0);
+                            const totalTarget = p.targetLevel === "SECTOR" ? sectors.length : totalUnits;
 
-                                <div className="space-y-1.5 pt-2 border-t border-gray-100">
-                                    {sectors.map((sec) => {
-                                        if (p.targetLevel === "SECTOR") {
-                                            const done = Boolean(p.progress[sec.name]);
-                                            return (
-                                                <button
-                                                    key={sec.id}
-                                                    type="button"
-                                                    onClick={() => updateProjectProgress(p, sec.name, !done)}
-                                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-colors ${
-                                                        done
-                                                            ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                                                            : "bg-gray-50 border-gray-200 text-gray-700"
-                                                    }`}
-                                                >
-                                                    <span>{sec.name}</span>
-                                                    <span
-                                                        className={`w-5 h-5 rounded-md flex items-center justify-center ${
-                                                            done ? "bg-emerald-600 text-white" : "bg-white border border-gray-300"
-                                                        }`}
-                                                    >
-                                                        {done && <Check size={12} />}
-                                                    </span>
-                                                </button>
-                                            );
-                                        }
-
-                                        const count = Number(p.progress[sec.name] || 0);
-                                        return (
-                                            <div
-                                                key={sec.id}
-                                                className="flex items-center justify-between px-3 py-2 rounded-xl bg-gray-50 border border-gray-200 text-xs"
+                            return (
+                                <div key={p.id} className="bg-white border border-gray-100 rounded-2xl p-4 space-y-3">
+                                    <div className="flex items-start justify-between gap-2">
+                                        <div>
+                                            <span
+                                                className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase mb-1 ${
+                                                    p.targetLevel === "SECTOR"
+                                                        ? "bg-purple-100 text-purple-800"
+                                                        : "bg-emerald-100 text-emerald-800"
+                                                }`}
                                             >
-                                                <div>
-                                                    <span className="font-semibold text-gray-800">{sec.name}</span>
-                                                    <span className="text-[10px] text-gray-500 ml-1.5">
-                                                        ({count}/{sec.unitCount} units)
-                                                    </span>
-                                                </div>
-                                                <input
-                                                    type="number"
-                                                    min={0}
-                                                    max={sec.unitCount || 99}
-                                                    value={count}
-                                                    onChange={(e) =>
-                                                        updateProjectProgress(
-                                                            p,
-                                                            sec.name,
-                                                            Math.max(0, Number(e.target.value) || 0)
-                                                        )
-                                                    }
-                                                    className="w-16 border border-gray-300 bg-white rounded-lg px-2 py-1 text-center font-bold"
-                                                />
-                                            </div>
-                                        );
-                                    })}
+                                                {p.targetLevel === "SECTOR" ? "Sector Project" : "Unit Project"}
+                                            </span>
+                                            <h3 className="text-sm font-bold text-gray-900">{p.title}</h3>
+                                            {p.description && (
+                                                <p className="text-xs text-gray-500 mt-0.5">{p.description}</p>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center gap-1 shrink-0">
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setEditingProject(p);
+                                                    setProjectForm({
+                                                        title: p.title,
+                                                        description: p.description || "",
+                                                        targetLevel: p.targetLevel,
+                                                    });
+                                                    setShowAddProject(true);
+                                                }}
+                                                className="p-1.5 text-gray-600 hover:bg-gray-100 rounded-lg cursor-pointer"
+                                            >
+                                                <Edit2 size={14} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDelete("project", p.id)}
+                                                className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg cursor-pointer"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div className="flex items-center justify-between pt-2 border-t border-gray-100">
+                                        <span className="text-xs font-semibold text-gray-600">
+                                            Completed:{" "}
+                                            <strong className="text-black">
+                                                {completedCount} / {totalTarget}
+                                            </strong>{" "}
+                                            {p.targetLevel === "SECTOR" ? "Sectors" : "Units"}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => setActiveProject(p)}
+                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black text-white text-xs font-bold cursor-pointer"
+                                        >
+                                            <ExternalLink size={12} />
+                                            <span>Open</span>
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
-                        ))
+                            );
+                        })
                     )}
                 </div>
             )}
@@ -481,17 +479,19 @@ export default function AppDirectoratePage() {
                 </div>
             )}
 
-            {/* Add Project Modal */}
+            {/* Add / Edit Project Modal */}
             {showAddProject && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
                     <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-sm overflow-hidden">
                         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-                            <h3 className="text-sm font-bold text-gray-900">Add Project</h3>
+                            <h3 className="text-sm font-bold text-gray-900">
+                                {editingProject ? "Edit Project" : "Add Project"}
+                            </h3>
                             <button type="button" onClick={() => setShowAddProject(false)} className="p-1 text-gray-400 cursor-pointer">
                                 <X size={16} />
                             </button>
                         </div>
-                        <form onSubmit={handleAddProject} className="p-4 space-y-3 text-xs">
+                        <form onSubmit={handleSaveProject} className="p-4 space-y-3 text-xs">
                             <input
                                 type="text"
                                 required
@@ -525,9 +525,93 @@ export default function AppDirectoratePage() {
                                 disabled={savingProject}
                                 className="w-full py-2.5 rounded-xl bg-black text-white font-bold cursor-pointer disabled:opacity-50"
                             >
-                                {savingProject ? "Adding..." : "Add Project"}
+                                {savingProject ? "Saving..." : editingProject ? "Update Project" : "Add Project"}
                             </button>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Open & Mark Project Progress Modal */}
+            {activeProject && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+                    <div className="bg-white rounded-2xl border border-gray-200 shadow-2xl w-full max-w-sm max-h-[85vh] flex flex-col overflow-hidden">
+                        <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+                            <div>
+                                <h3 className="text-sm font-bold text-gray-900">{activeProject.title}</h3>
+                                <p className="text-[11px] text-gray-500">
+                                    {activeProject.targetLevel === "SECTOR" ? "Sector Project" : "Unit Project"}
+                                </p>
+                            </div>
+                            <button type="button" onClick={() => setActiveProject(null)} className="p-1 text-gray-400 cursor-pointer">
+                                <X size={16} />
+                            </button>
+                        </div>
+                        <div className="p-4 overflow-y-auto space-y-2">
+                            {sectors.map((sec) => {
+                                if (activeProject.targetLevel === "SECTOR") {
+                                    const done = Boolean(activeProject.progress[sec.name]);
+                                    return (
+                                        <button
+                                            key={sec.id}
+                                            type="button"
+                                            onClick={() => updateProjectProgress(activeProject, sec.name, !done)}
+                                            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-semibold cursor-pointer ${
+                                                done
+                                                    ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                                                    : "bg-gray-50 border-gray-200 text-gray-700"
+                                            }`}
+                                        >
+                                            <span>{sec.name}</span>
+                                            <span
+                                                className={`w-5 h-5 rounded-md flex items-center justify-center ${
+                                                    done ? "bg-emerald-600 text-white" : "bg-white border border-gray-300"
+                                                }`}
+                                            >
+                                                {done && <Check size={12} />}
+                                            </span>
+                                        </button>
+                                    );
+                                }
+                                const count = Number(activeProject.progress[sec.name] || 0);
+                                return (
+                                    <div
+                                        key={sec.id}
+                                        className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-xs"
+                                    >
+                                        <span>
+                                            <strong className="text-gray-800">{sec.name}</strong>
+                                            <span className="text-[10px] text-gray-500 ml-1.5">
+                                                ({count}/{sec.unitCount} units)
+                                            </span>
+                                        </span>
+                                        <input
+                                            type="number"
+                                            min={0}
+                                            max={sec.unitCount || 99}
+                                            value={count}
+                                            onChange={(e) =>
+                                                updateProjectProgress(
+                                                    activeProject,
+                                                    sec.name,
+                                                    Math.max(0, Number(e.target.value) || 0)
+                                                )
+                                            }
+                                            className="w-16 border border-gray-300 bg-white rounded-lg px-2 py-1 text-center font-bold"
+                                        />
+                                    </div>
+                                );
+                            })}
+                        </div>
+                        <div className="px-4 py-3 border-t border-gray-100 bg-gray-50 flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setActiveProject(null)}
+                                className="px-4 py-2 rounded-xl bg-black text-white text-xs font-bold cursor-pointer"
+                            >
+                                Done
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}

@@ -189,15 +189,28 @@ export async function PUT(request: NextRequest) {
     try {
         const body = await request.json();
         const projectId = typeof body?.projectId === "string" ? body.projectId.trim() : "";
-        const progress = body?.progress && typeof body.progress === "object" ? body.progress : {};
 
         if (!projectId) {
             return NextResponse.json({ error: "Project ID is required" }, { status: 400 });
         }
 
+        const data: any = {};
+        if (body?.progress && typeof body.progress === "object") {
+            data.progressData = JSON.stringify(body.progress);
+        }
+        if (typeof body?.title === "string" && body.title.trim()) {
+            data.title = body.title.trim();
+        }
+        if (typeof body?.description === "string") {
+            data.description = body.description.trim() || null;
+        }
+        if (body?.targetLevel === "SECTOR" || body?.targetLevel === "UNIT") {
+            data.targetLevel = body.targetLevel;
+        }
+
         const updated = await prisma.directorateProject.update({
             where: { id: projectId },
-            data: { progressData: JSON.stringify(progress) },
+            data,
         });
 
         return NextResponse.json({ success: true, project: updated });
