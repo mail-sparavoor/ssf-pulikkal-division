@@ -403,3 +403,30 @@ model MeetingReminderLog {
   @@index([meetingId])
   @@map("meeting_reminders_log")
 }
+
+model DirectorateMember {
+  id        String   @id @default(cuid())
+  portfolio String
+  name      String
+  mobile    String?
+  role      String   @default("Member")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([portfolio])
+  @@map("directorate_members")
+}
+
+model DirectorateProject {
+  id           String   @id @default(cuid())
+  portfolio    String
+  title        String
+  description  String?  @db.Text
+  targetLevel  String   @default("SECTOR")
+  progressData String   @db.LongText
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([portfolio])
+  @@map("directorate_projects")
+}

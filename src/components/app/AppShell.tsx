@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Home, Calendar, MessageSquare, LogOut } from "lucide-react";
+import { Home, Calendar, MessageSquare, LogOut, Briefcase } from "lucide-react";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -23,6 +23,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     const navItems = [
         { label: "Home", href: "/app", icon: Home, exact: true },
         { label: "Meetings", href: "/app/meetings", icon: Calendar, exact: false },
+        { label: "Directorate", href: "/app/directorate", icon: Briefcase, exact: false },
         { label: "Feedback", href: "/app/feedback", icon: MessageSquare, exact: false },
     ];
 
