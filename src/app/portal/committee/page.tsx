@@ -32,7 +32,13 @@ const PRESET_DESIGNATIONS = [
     "Smile",
     "Wefi",
     "Smart",
+    "HSS",
+    "Campus",
+    "Da'wa",
+    "PR",
     "PR (PR and Kalalayam)",
+    "Health & Fitness",
+    "Kalalayam",
     "Secretariat Member",
     "Executive Member",
 ];
