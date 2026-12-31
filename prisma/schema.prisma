@@ -430,3 +430,36 @@ model DirectorateProject {
   @@index([portfolio])
   @@map("directorate_projects")
 }
+
+model FinanceTransaction {
+  id          String   @id @default(cuid())
+  date        String
+  type        String   @default("INCOME")
+  category    String
+  amount      Float
+  description String?  @db.Text
+  paymentMode String?  @default("Cash")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([date])
+  @@index([type])
+  @@map("finance_transactions")
+}
+
+model MonthlySubscription {
+  id            String   @id @default(cuid())
+  month         String
+  memberName    String
+  mobile        String
+  designation   String
+  isSecretariat Boolean  @default(false)
+  execPaid      Boolean  @default(false)
+  secPaid       Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([month, mobile])
+  @@index([month])
+  @@map("monthly_subscriptions")
+}

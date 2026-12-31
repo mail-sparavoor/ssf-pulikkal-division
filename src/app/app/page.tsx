@@ -263,6 +263,20 @@ export default function AppHomePage() {
                 </div>
             )}
 
+            {/* My Monthly Subscriptions */}
+            <Link
+                href="/app/finance"
+                className="flex items-center justify-between bg-white border border-gray-100 rounded-2xl p-4 shadow-2xs hover:border-black transition-colors"
+            >
+                <div>
+                    <p className="text-xs font-bold text-gray-900">My Monthly Subscriptions</p>
+                    <p className="text-[11px] text-gray-500">
+                        View your ₹100 / ₹200 monthly subscription status
+                    </p>
+                </div>
+                <ChevronRight size={16} className="text-gray-400" />
+            </Link>
+
             {/* Enable Notifications Banner */}
             {notifStatus !== "granted" && (
                 <div className="bg-black text-white rounded-2xl p-4 space-y-2.5">

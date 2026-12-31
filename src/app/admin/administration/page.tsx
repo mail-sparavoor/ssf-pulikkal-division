@@ -25,6 +25,7 @@ const AVAILABLE_MODULES = [
     { label: "Members (Office)", href: "/admin/members" },
     { label: "Committee (Office)", href: "/admin/committee" },
     { label: "Meetings (Office)", href: "/admin/meetings" },
+    { label: "Finance (Office)", href: "/admin/finance" },
     { label: "Students Council (Office)", href: "/admin/councillors" },
     { label: "Payasam Challenge (Portal)", href: "/admin/payasam-challenge" },
     { label: "Entities / Hierarchy (Portal)", href: "/admin/entities" },
