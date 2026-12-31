@@ -10,28 +10,38 @@ async function getMemberPortfolio() {
     const digits = (session.mobile || "").replace(/\D/g, "").slice(-10);
     if (!digits) return null;
 
-    const divRole = await prisma.committeeMember.findFirst({
-        where: { committeeType: "DIVISION", mobile: { contains: digits } },
-    });
+    const [divRole, convenerRole] = await Promise.all([
+        prisma.committeeMember.findFirst({
+            where: { committeeType: "DIVISION", mobile: { contains: digits } },
+        }),
+        prisma.directorateMember.findFirst({
+            where: { role: "Convener", mobile: { contains: digits } },
+        }),
+    ]);
 
     if (divRole) {
+        const isExecOnly = divRole.designation.trim().toLowerCase() === "executive member";
+        if (isExecOnly && convenerRole) {
+            return {
+                session,
+                portfolio: convenerRole.portfolio.trim(),
+                memberName: convenerRole.name,
+                memberMobile: convenerRole.mobile || session.mobile,
+            };
+        }
         return {
             session,
-            portfolio: divRole.designation,
+            portfolio: divRole.designation.trim(),
             memberName: divRole.name,
             memberMobile: divRole.mobile,
         };
     }
 
-    const convenerRole = await prisma.directorateMember.findFirst({
-        where: { role: "Convener", mobile: { contains: digits } },
-    });
-
     if (!convenerRole) return null;
 
     return {
         session,
-        portfolio: convenerRole.portfolio,
+        portfolio: convenerRole.portfolio.trim(),
         memberName: convenerRole.name,
         memberMobile: convenerRole.mobile || session.mobile,
     };

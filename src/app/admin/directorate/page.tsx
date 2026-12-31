@@ -51,6 +51,7 @@ interface SectorInfo {
 
 export default function AdminDirectoratePage() {
     const [portfolioFilter, setPortfolioFilter] = useState("ALL");
+    const [projectSort, setProjectSort] = useState<"newest" | "portfolio" | "most" | "least">("newest");
     const [tab, setTab] = useState<"members" | "projects">("members");
     const [loading, setLoading] = useState(true);
     const [members, setMembers] = useState<DirectorateMember[]>([]);
@@ -280,16 +281,30 @@ export default function AdminDirectoratePage() {
                     </button>
                 </div>
 
-                <select
-                    value={portfolioFilter}
-                    onChange={(e) => setPortfolioFilter(e.target.value)}
-                    className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white cursor-pointer"
-                >
-                    <option value="ALL">All Directorates</option>
-                    {PORTFOLIOS.map((p) => (
-                        <option key={p} value={p}>{p}</option>
-                    ))}
-                </select>
+                <div className="flex flex-wrap items-center gap-2">
+                    {tab === "projects" && (
+                        <select
+                            value={projectSort}
+                            onChange={(e) => setProjectSort(e.target.value as any)}
+                            className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white cursor-pointer"
+                        >
+                            <option value="newest">Sort: Newest</option>
+                            <option value="portfolio">Sort: Directorate (A-Z)</option>
+                            <option value="most">Sort: Most Completed</option>
+                            <option value="least">Sort: Least Completed</option>
+                        </select>
+                    )}
+                    <select
+                        value={portfolioFilter}
+                        onChange={(e) => setPortfolioFilter(e.target.value)}
+                        className="border border-gray-200 rounded-xl px-3 py-2 text-xs font-semibold bg-white cursor-pointer"
+                    >
+                        <option value="ALL">All Directorates</option>
+                        {PORTFOLIOS.map((p) => (
+                            <option key={p} value={p}>{p}</option>
+                        ))}
+                    </select>
+                </div>
             </div>
 
             {loading ? (
@@ -347,7 +362,26 @@ export default function AdminDirectoratePage() {
                             No projects found.
                         </div>
                     ) : (
-                        projects.map((p) => {
+                        [...projects]
+                            .sort((a, b) => {
+                                if (projectSort === "portfolio") {
+                                    return a.portfolio.localeCompare(b.portfolio);
+                                }
+                                if (projectSort === "most" || projectSort === "least") {
+                                    const getPct = (proj: DirectorateProject) => {
+                                        const totalUnits = sectors.reduce((sum, s) => sum + s.unitCount, 0);
+                                        const comp =
+                                            proj.targetLevel === "SECTOR"
+                                                ? sectors.filter((s) => Boolean(proj.progress[s.name])).length
+                                                : sectors.reduce((sum, s) => sum + Number(proj.progress[s.name] || 0), 0);
+                                        const tot = proj.targetLevel === "SECTOR" ? sectors.length : totalUnits;
+                                        return tot > 0 ? comp / tot : 0;
+                                    };
+                                    return projectSort === "most" ? getPct(b) - getPct(a) : getPct(a) - getPct(b);
+                                }
+                                return 0;
+                            })
+                            .map((p) => {
                             const totalUnits = sectors.reduce((sum, s) => sum + s.unitCount, 0);
                             const completedCount =
                                 p.targetLevel === "SECTOR"
