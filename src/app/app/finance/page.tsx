@@ -56,8 +56,10 @@ export default function AppFinancePage() {
                     Loading...
                 </div>
             ) : subs.length === 0 ? (
-                <div className="bg-white border border-gray-100 rounded-2xl p-8 text-center text-xs text-gray-400">
-                    No subscription records found yet.
+                <div className="bg-white border border-gray-100 rounded-2xl p-8 text-center text-xs text-gray-500">
+                    {new Date().toISOString().slice(0, 7) < "2027-01"
+                        ? "Monthly subscriptions will start automatically from January 1, 2027."
+                        : "No subscription records found yet."}
                 </div>
             ) : (
                 <div className="space-y-2.5">
@@ -78,18 +80,18 @@ export default function AppFinancePage() {
                                     }`}
                                 >
                                     {s.execPaid ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                                    Executive ₹100: {s.execPaid ? "Paid" : "Pending"}
+                                    Executive ₹100: {s.execPaid ? "Paid" : "Due"}
                                 </span>
                                 {s.isSecretariat && (
                                     <span
                                         className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold ${
                                             s.secPaid
                                                 ? "bg-emerald-100 text-emerald-800"
-                                                : "bg-amber-100 text-amber-800"
+                                                : "bg-red-100 text-red-800"
                                         }`}
                                     >
                                         {s.secPaid ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                                        Secretariat ₹100: {s.secPaid ? "Paid" : "Pending"}
+                                        Secretariat ₹100: {s.secPaid ? "Paid" : "Due"}
                                     </span>
                                 )}
                             </div>

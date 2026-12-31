@@ -10,6 +10,8 @@ import {
     TrendingDown,
     Check,
     X,
+    Copy,
+    Share2,
 } from "lucide-react";
 
 interface TransactionRow {
@@ -35,6 +37,8 @@ interface SubscriptionRow {
 
 export default function AdminFinancePage() {
     const [tab, setTab] = useState<"accounts" | "subscriptions">("accounts");
+    const [subFilter, setSubFilter] = useState<"ALL" | "PAID" | "DUE">("ALL");
+    const [copiedSubs, setCopiedSubs] = useState(false);
     const [month, setMonth] = useState(() => {
         const now = new Date().toISOString().slice(0, 7);
         return now < "2027-01" ? "2027-01" : now;
@@ -113,6 +117,7 @@ export default function AdminFinancePage() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ id: sub.id, [field]: value }),
         });
+        await loadData();
     };
 
     const handleDeleteTx = async (id: string) => {
@@ -201,10 +206,19 @@ export default function AdminFinancePage() {
                 </div>
 
                 {tab === "subscriptions" && (
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-semibold text-gray-600">
                             Collected: <strong className="text-black">₹ {execCollected + secCollected}</strong>
                         </span>
+                        <select
+                            value={subFilter}
+                            onChange={(e) => setSubFilter(e.target.value as any)}
+                            className="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white cursor-pointer"
+                        >
+                            <option value="ALL">All Status</option>
+                            <option value="PAID">Paid Only</option>
+                            <option value="DUE">Due Only</option>
+                        </select>
                         <input
                             type="month"
                             min="2027-01"
@@ -212,6 +226,56 @@ export default function AdminFinancePage() {
                             onChange={(e) => setMonth(e.target.value < "2027-01" ? "2027-01" : e.target.value)}
                             className="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white"
                         />
+                        {(() => {
+                            const filteredSubs = subscriptions.filter((s) => {
+                                const isFullyPaid = s.execPaid && (!s.isSecretariat || s.secPaid);
+                                if (subFilter === "PAID") return isFullyPaid;
+                                if (subFilter === "DUE") return !isFullyPaid;
+                                return true;
+                            });
+                            const formatSubsText = () => {
+                                const label = subFilter === "ALL" ? "All" : subFilter === "PAID" ? "Paid" : "Due";
+                                const header = `*Monthly Subscription - ${month} (${label})*`;
+                                const lines = filteredSubs.map((s, idx) => {
+                                    const execStr = `Exec: ${s.execPaid ? "✅ Paid" : "❌ Due"}`;
+                                    const secStr = s.isSecretariat ? ` | Sec: ${s.secPaid ? "✅ Paid" : "❌ Due"}` : "";
+                                    return `${idx + 1}. ${s.memberName} (${execStr}${secStr})`;
+                                });
+                                return `${header}\n\n${lines.join("\n")}`;
+                            };
+                            return (
+                                <>
+                                    <button
+                                        type="button"
+                                        disabled={filteredSubs.length === 0}
+                                        onClick={async () => {
+                                            await navigator.clipboard.writeText(formatSubsText());
+                                            setCopiedSubs(true);
+                                            setTimeout(() => setCopiedSubs(false), 2000);
+                                        }}
+                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 cursor-pointer disabled:opacity-40"
+                                    >
+                                        {copiedSubs ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                                        <span>{copiedSubs ? "Copied!" : "Copy"}</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        disabled={filteredSubs.length === 0}
+                                        onClick={() =>
+                                            window.open(
+                                                `https://wa.me/?text=${encodeURIComponent(formatSubsText())}`,
+                                                "_blank",
+                                                "noopener,noreferrer"
+                                            )
+                                        }
+                                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-40"
+                                    >
+                                        <Share2 size={13} />
+                                        <span>WhatsApp</span>
+                                    </button>
+                                </>
+                            );
+                        })()}
                     </div>
                 )}
             </div>
@@ -268,7 +332,14 @@ export default function AdminFinancePage() {
                 </div>
             ) : (
                 <div className="bg-white border border-gray-100 rounded-2xl shadow-2xs divide-y divide-gray-100">
-                    {subscriptions.map((s) => (
+                    {subscriptions
+                        .filter((s) => {
+                            const isFullyPaid = s.execPaid && (!s.isSecretariat || s.secPaid);
+                            if (subFilter === "PAID") return isFullyPaid;
+                            if (subFilter === "DUE") return !isFullyPaid;
+                            return true;
+                        })
+                        .map((s) => (
                         <div key={s.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                             <div>
                                 <p className="font-bold text-gray-900">{s.memberName}</p>

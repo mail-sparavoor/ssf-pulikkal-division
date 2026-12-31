@@ -126,6 +126,39 @@ export async function PUT(request: NextRequest) {
             data,
         });
 
+        // Sync with FinanceTransaction (INCOME, category: "വരിസംഖ്യ (Subscription)")
+        const syncTx = async (label: string, isPaid: boolean) => {
+            const desc = `${updated.memberName} (${updated.month}) - ${label}`;
+            if (isPaid) {
+                const exists = await prisma.financeTransaction.findFirst({
+                    where: { type: "INCOME", category: "വരിസംഖ്യ (Subscription)", description: desc },
+                });
+                if (!exists) {
+                    await prisma.financeTransaction.create({
+                        data: {
+                            date: new Date().toISOString().slice(0, 10),
+                            type: "INCOME",
+                            category: "വരിസംഖ്യ (Subscription)",
+                            amount: 100,
+                            description: desc,
+                            paymentMode: "Cash",
+                        },
+                    });
+                }
+            } else {
+                await prisma.financeTransaction.deleteMany({
+                    where: { type: "INCOME", category: "വരിസംഖ്യ (Subscription)", description: desc },
+                });
+            }
+        };
+
+        if (typeof body?.execPaid === "boolean") {
+            await syncTx("Executive ₹100", body.execPaid);
+        }
+        if (typeof body?.secPaid === "boolean") {
+            await syncTx("Secretariat ₹100", body.secPaid);
+        }
+
         return NextResponse.json({ success: true, subscription: updated });
     } catch (error: any) {
         return NextResponse.json(
