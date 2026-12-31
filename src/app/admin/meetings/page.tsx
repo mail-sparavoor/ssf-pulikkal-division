@@ -891,7 +891,11 @@ export default function AdminMeetingsPage() {
                                 attendanceRecords.map((rec, idx) => (
                                     <div
                                         key={idx}
-                                        className="flex items-center justify-between gap-3 p-3 rounded-xl border border-gray-100 bg-gray-50/50"
+                                        className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition-colors ${
+                                            rec.status === "PRESENT"
+                                                ? "bg-emerald-50/70 border-emerald-200"
+                                                : "bg-red-50/70 border-red-200"
+                                        }`}
                                     >
                                         <div>
                                             <div className="text-xs font-bold text-gray-900">

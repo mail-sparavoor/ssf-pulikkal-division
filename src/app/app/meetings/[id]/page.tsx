@@ -15,6 +15,7 @@ interface AppMeeting {
     location: string;
     agendas: Array<{ title: string; subItems?: string[] }>;
     myStatus: "PRESENT" | "ABSENT" | null;
+    attendanceStats?: { total: number; present: number; absent: number };
 }
 
 function getGoogleCalendarUrl(m: AppMeeting) {
@@ -121,6 +122,25 @@ export default function AppMeetingDetailPage({
                             <span className="inline-flex items-center gap-1">
                                 <MapPin size={13} /> {meeting.location}
                             </span>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                            {meeting.myStatus && (
+                                <span
+                                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
+                                        meeting.myStatus === "PRESENT"
+                                            ? "bg-emerald-100 text-emerald-800"
+                                            : "bg-red-100 text-red-800"
+                                    }`}
+                                >
+                                    Your Attendance: {meeting.myStatus === "PRESENT" ? "Present" : "Absent"}
+                                </span>
+                            )}
+                            {meeting.attendanceStats && meeting.attendanceStats.total > 0 && (
+                                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-100 text-zinc-700">
+                                    Present: {meeting.attendanceStats.present} • Absent: {meeting.attendanceStats.absent}
+                                </span>
+                            )}
                         </div>
 
                         <div className="grid grid-cols-3 gap-2 pt-2">

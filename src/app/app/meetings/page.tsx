@@ -14,6 +14,7 @@ interface AppMeeting {
     time: string;
     location: string;
     myStatus: "PRESENT" | "ABSENT" | null;
+    attendanceStats?: { total: number; present: number; absent: number };
 }
 
 export default function AppMeetingsPage() {
@@ -105,6 +106,27 @@ export default function AppMeetingsPage() {
                                     <MapPin size={12} /> {m.location}
                                 </span>
                             </div>
+
+                            {(m.myStatus || (m.attendanceStats && m.attendanceStats.total > 0)) && (
+                                <div className="flex flex-wrap items-center gap-1.5">
+                                    {m.myStatus && (
+                                        <span
+                                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                                m.myStatus === "PRESENT"
+                                                    ? "bg-emerald-100 text-emerald-800"
+                                                    : "bg-red-100 text-red-800"
+                                            }`}
+                                        >
+                                            {m.myStatus === "PRESENT" ? "Present" : "Absent"}
+                                        </span>
+                                    )}
+                                    {m.attendanceStats && m.attendanceStats.total > 0 && (
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 text-zinc-600">
+                                            Present: {m.attendanceStats.present} / {m.attendanceStats.total}
+                                        </span>
+                                    )}
+                                </div>
+                            )}
 
                             <div className="grid grid-cols-2 gap-2 pt-1">
                                 <Link

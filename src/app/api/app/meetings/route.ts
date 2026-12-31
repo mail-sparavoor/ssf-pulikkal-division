@@ -56,6 +56,9 @@ export async function GET() {
             return a.name.trim().toLowerCase() === session.name.trim().toLowerCase();
         });
 
+        const presentCount = m.attendances.filter((a) => a.status === "PRESENT").length;
+        const absentCount = m.attendances.filter((a) => a.status === "ABSENT").length;
+
         return {
             id: m.id,
             name: m.name,
@@ -65,6 +68,11 @@ export async function GET() {
             location: m.location,
             agendas: parsedAgendas,
             myStatus: myAtt ? (myAtt.status as "PRESENT" | "ABSENT") : null,
+            attendanceStats: {
+                total: m.attendances.length,
+                present: presentCount,
+                absent: absentCount,
+            },
         };
     });
 
