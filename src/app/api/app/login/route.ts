@@ -37,17 +37,25 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Restrict login to Division Executive & Secretariat members only
-        const divisionCommittee = await prisma.committeeMember.findFirst({
-            where: {
-                committeeType: "DIVISION",
-                mobile: { contains: digits },
-            },
-        });
+        // Restrict login to Division Executive, Secretariat, or Directorate Conveners
+        const [divisionCommittee, directorateConvener] = await Promise.all([
+            prisma.committeeMember.findFirst({
+                where: {
+                    committeeType: "DIVISION",
+                    mobile: { contains: digits },
+                },
+            }),
+            prisma.directorateMember.findFirst({
+                where: {
+                    role: "Convener",
+                    mobile: { contains: digits },
+                },
+            }),
+        ]);
 
-        if (!divisionCommittee) {
+        if (!divisionCommittee && !directorateConvener) {
             return NextResponse.json(
-                { error: "Access restricted to Division Executive & Secretariat members only." },
+                { error: "Access restricted to Division Secretariat, Executive, and Directorate Conveners only." },
                 { status: 403 }
             );
         }

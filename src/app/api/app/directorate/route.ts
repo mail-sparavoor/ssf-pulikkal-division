@@ -14,12 +14,26 @@ async function getMemberPortfolio() {
         where: { committeeType: "DIVISION", mobile: { contains: digits } },
     });
 
-    if (!divRole) return null;
+    if (divRole) {
+        return {
+            session,
+            portfolio: divRole.designation,
+            memberName: divRole.name,
+            memberMobile: divRole.mobile,
+        };
+    }
+
+    const convenerRole = await prisma.directorateMember.findFirst({
+        where: { role: "Convener", mobile: { contains: digits } },
+    });
+
+    if (!convenerRole) return null;
+
     return {
         session,
-        portfolio: divRole.designation,
-        memberName: divRole.name,
-        memberMobile: divRole.mobile,
+        portfolio: convenerRole.portfolio,
+        memberName: convenerRole.name,
+        memberMobile: convenerRole.mobile || session.mobile,
     };
 }
 

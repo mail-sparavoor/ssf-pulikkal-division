@@ -15,6 +15,8 @@ import {
     X,
     Edit2,
     ExternalLink,
+    Copy,
+    Share2,
 } from "lucide-react";
 
 interface DirectorateMember {
@@ -78,6 +80,34 @@ export default function AppDirectoratePage() {
         targetLevel: "SECTOR" as "SECTOR" | "UNIT",
     });
     const [savingProject, setSavingProject] = useState(false);
+    const [copiedProjId, setCopiedProjId] = useState<string | null>(null);
+
+    const formatProjectStatus = (p: DirectorateProject) => {
+        const totalUnits = sectors.reduce((sum, s) => sum + s.unitCount, 0);
+        const completedCount =
+            p.targetLevel === "SECTOR"
+                ? sectors.filter((s) => Boolean(p.progress[s.name])).length
+                : sectors.reduce((sum, s) => sum + Number(p.progress[s.name] || 0), 0);
+        const totalTarget = p.targetLevel === "SECTOR" ? sectors.length : totalUnits;
+
+        const lines: string[] = [
+            `*${p.title}* (${portfolio})`,
+            `Status: ${completedCount} / ${totalTarget} ${p.targetLevel === "SECTOR" ? "Sectors" : "Units"}`,
+            "",
+        ];
+
+        sectors.forEach((sec) => {
+            if (p.targetLevel === "SECTOR") {
+                const done = Boolean(p.progress[sec.name]);
+                lines.push(`${done ? "✅" : "⬜"} ${sec.name}`);
+            } else {
+                const count = Number(p.progress[sec.name] || 0);
+                lines.push(`• ${sec.name}: ${count}/${sec.unitCount} units`);
+            }
+        });
+
+        return lines.join("\n");
+    };
 
     const loadData = useCallback(async () => {
         setLoading(true);
@@ -444,14 +474,42 @@ export default function AppDirectoratePage() {
                                             </strong>{" "}
                                             {p.targetLevel === "SECTOR" ? "Sectors" : "Units"}
                                         </span>
-                                        <button
-                                            type="button"
-                                            onClick={() => setActiveProject(p)}
-                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black text-white text-xs font-bold cursor-pointer"
-                                        >
-                                            <ExternalLink size={12} />
-                                            <span>Open</span>
-                                        </button>
+                                        <div className="flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={async () => {
+                                                    await navigator.clipboard.writeText(formatProjectStatus(p));
+                                                    setCopiedProjId(p.id);
+                                                    setTimeout(() => setCopiedProjId(null), 2000);
+                                                }}
+                                                className="p-1.5 rounded-lg border border-gray-200 bg-white text-gray-700 cursor-pointer"
+                                                title="Copy Status"
+                                            >
+                                                {copiedProjId === p.id ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    window.open(
+                                                        `https://wa.me/?text=${encodeURIComponent(formatProjectStatus(p))}`,
+                                                        "_blank",
+                                                        "noopener,noreferrer"
+                                                    )
+                                                }
+                                                className="p-1.5 rounded-lg bg-emerald-600 text-white cursor-pointer"
+                                                title="Share on WhatsApp"
+                                            >
+                                                <Share2 size={13} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setActiveProject(p)}
+                                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-black text-white text-xs font-bold cursor-pointer"
+                                            >
+                                                <ExternalLink size={12} />
+                                                <span>Open</span>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             );
