@@ -35,7 +35,10 @@ interface SubscriptionRow {
 
 export default function AdminFinancePage() {
     const [tab, setTab] = useState<"accounts" | "subscriptions">("accounts");
-    const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+    const [month, setMonth] = useState(() => {
+        const now = new Date().toISOString().slice(0, 7);
+        return now < "2027-01" ? "2027-01" : now;
+    });
     const [loading, setLoading] = useState(true);
     const [transactions, setTransactions] = useState<TransactionRow[]>([]);
     const [subscriptions, setSubscriptions] = useState<SubscriptionRow[]>([]);
@@ -204,8 +207,9 @@ export default function AdminFinancePage() {
                         </span>
                         <input
                             type="month"
+                            min="2027-01"
                             value={month}
-                            onChange={(e) => setMonth(e.target.value)}
+                            onChange={(e) => setMonth(e.target.value < "2027-01" ? "2027-01" : e.target.value)}
                             className="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white"
                         />
                     </div>

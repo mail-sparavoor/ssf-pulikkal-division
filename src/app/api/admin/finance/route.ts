@@ -6,7 +6,8 @@ export const dynamic = "force-dynamic";
 export async function GET(request: NextRequest) {
     try {
         const { searchParams } = new URL(request.url);
-        const month = (searchParams.get("month") || new Date().toISOString().slice(0, 7)).trim();
+        const rawMonth = (searchParams.get("month") || new Date().toISOString().slice(0, 7)).trim();
+        const month = rawMonth < "2027-01" ? "2027-01" : rawMonth;
 
         const [transactions, divMembers] = await Promise.all([
             prisma.financeTransaction.findMany({
