@@ -24,23 +24,76 @@ export async function PUT(
         const clean = (val: unknown) =>
             typeof val === "string" && val.trim() ? val.trim() : null;
 
-        const updated = await prisma.member.update({
-            where: { id },
-            data: {
-                name,
-                slNo: clean(body?.slNo),
-                mobile: clean(body?.mobile),
-                dob: clean(body?.dob),
-                age: clean(body?.age),
-                sector: clean(body?.sector),
-                unit: clean(body?.unit),
-                educationType: clean(body?.educationType),
-                course: clean(body?.course),
-                institution: clean(body?.institution),
-                job: clean(body?.job),
-                jobLocation: clean(body?.jobLocation),
-                jobPlace: clean(body?.jobPlace),
-            },
+        const newMobile = clean(body?.mobile);
+        const newSector = clean(body?.sector);
+        const newUnit = clean(body?.unit);
+        const oldDigits = (existing.mobile || "").replace(/\D/g, "").slice(-10);
+        const newDigits = (newMobile || "").replace(/\D/g, "").slice(-10);
+
+        const updated = await prisma.$transaction(async (tx) => {
+            const member = await tx.member.update({
+                where: { id },
+                data: {
+                    name,
+                    slNo: clean(body?.slNo),
+                    mobile: newMobile,
+                    dob: clean(body?.dob),
+                    age: clean(body?.age),
+                    sector: newSector,
+                    unit: newUnit,
+                    educationType: clean(body?.educationType),
+                    course: clean(body?.course),
+                    institution: clean(body?.institution),
+                    job: clean(body?.job),
+                    jobLocation: clean(body?.jobLocation),
+                    jobPlace: clean(body?.jobPlace),
+                },
+            });
+
+            if (oldDigits.length >= 7) {
+                // Propagate to CommitteeMember
+                await tx.committeeMember.updateMany({
+                    where: { mobile: { contains: oldDigits } },
+                    data: {
+                        name,
+                        ...(newMobile ? { mobile: newMobile } : {}),
+                        ...(newSector ? { sector: newSector } : {}),
+                        ...(newUnit ? { unit: newUnit } : {}),
+                    },
+                });
+
+                // Propagate to Councillor
+                await tx.councillor.updateMany({
+                    where: { mobile: { contains: oldDigits } },
+                    data: {
+                        name,
+                        ...(newDigits ? { mobile: newDigits } : {}),
+                        ...(newSector ? { sector: newSector } : {}),
+                        ...(newUnit ? { unit: newUnit } : {}),
+                    },
+                });
+
+                // Propagate to DirectorateMember
+                await tx.directorateMember.updateMany({
+                    where: { mobile: { contains: oldDigits } },
+                    data: {
+                        name,
+                        ...(newMobile ? { mobile: newMobile } : {}),
+                    },
+                });
+
+                // Propagate to MeetingAttendance
+                await tx.meetingAttendance.updateMany({
+                    where: { mobile: { contains: oldDigits } },
+                    data: {
+                        name,
+                        ...(newMobile ? { mobile: newMobile } : {}),
+                        ...(newSector ? { sector: newSector } : {}),
+                    },
+                });
+            }
+
+            return member;
         });
 
         return NextResponse.json({ success: true, member: updated });
