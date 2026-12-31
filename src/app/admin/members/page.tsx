@@ -15,6 +15,7 @@ import {
     FileSpreadsheet,
     ArrowRightLeft,
     Plus,
+    Edit2,
 } from "lucide-react";
 
 interface MemberRow {
@@ -116,6 +117,7 @@ export default function AdminMembersPage() {
 
     // Add Member modal state
     const [showAddModal, setShowAddModal] = useState(false);
+    const [editingMember, setEditingMember] = useState<MemberRow | null>(null);
     const [addingMember, setAddingMember] = useState(false);
     const [addSectorId, setAddSectorId] = useState("");
     const [addForm, setAddForm] = useState({
@@ -288,7 +290,26 @@ export default function AdminMembersPage() {
                 <div className="flex flex-wrap items-center gap-2.5">
                     <button
                         type="button"
-                        onClick={() => setShowAddModal(true)}
+                        onClick={() => {
+                            setEditingMember(null);
+                            setAddSectorId("");
+                            setAddForm({
+                                slNo: "",
+                                name: "",
+                                mobile: "",
+                                dob: "",
+                                age: "",
+                                sector: "",
+                                unit: "",
+                                educationType: "",
+                                course: "",
+                                institution: "",
+                                job: "",
+                                jobLocation: "",
+                                jobPlace: "",
+                            });
+                            setShowAddModal(true);
+                        }}
                         className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer"
                     >
                         <Plus size={15} />
@@ -459,24 +480,59 @@ export default function AdminMembersPage() {
                                         </p>
                                     </div>
                                     {isSuperAdmin && (
-                                        <button
-                                            type="button"
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setTransferMember(m);
-                                                const matchedSec = entitiesSectors.find(
-                                                    (s) =>
-                                                        m.sector &&
-                                                        s.name.toLowerCase() === m.sector.trim().toLowerCase()
-                                                );
-                                                setTransferSectorId(matchedSec?.id || "");
-                                                setTransferUnitId("");
-                                            }}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-blue-600 text-[11px] font-semibold"
-                                        >
-                                            <ArrowRightLeft size={12} />
-                                            <span>Transfer</span>
-                                        </button>
+                                        <div className="flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setEditingMember(m);
+                                                    const matchedSec = entitiesSectors.find(
+                                                        (s) =>
+                                                            m.sector &&
+                                                            s.name.toLowerCase() === m.sector.trim().toLowerCase()
+                                                    );
+                                                    setAddSectorId(matchedSec?.id || "");
+                                                    setAddForm({
+                                                        slNo: m.slNo || "",
+                                                        name: m.name || "",
+                                                        mobile: m.mobile || "",
+                                                        dob: m.dob || "",
+                                                        age: m.age || "",
+                                                        sector: matchedSec?.name || m.sector || "",
+                                                        unit: m.unit || "",
+                                                        educationType: m.educationType || "",
+                                                        course: m.course || "",
+                                                        institution: m.institution || "",
+                                                        job: m.job || "",
+                                                        jobLocation: m.jobLocation || "",
+                                                        jobPlace: m.jobPlace || "",
+                                                    });
+                                                    setShowAddModal(true);
+                                                }}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-gray-700 text-[11px] font-semibold"
+                                            >
+                                                <Edit2 size={12} />
+                                                <span>Edit</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setTransferMember(m);
+                                                    const matchedSec = entitiesSectors.find(
+                                                        (s) =>
+                                                            m.sector &&
+                                                            s.name.toLowerCase() === m.sector.trim().toLowerCase()
+                                                    );
+                                                    setTransferSectorId(matchedSec?.id || "");
+                                                    setTransferUnitId("");
+                                                }}
+                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-blue-600 text-[11px] font-semibold"
+                                            >
+                                                <ArrowRightLeft size={12} />
+                                                <span>Transfer</span>
+                                            </button>
+                                        </div>
                                     )}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-2 text-[11px] text-gray-500">
@@ -566,7 +622,42 @@ export default function AdminMembersPage() {
                                         )}
                                         {isSuperAdmin && (
                                         <td className="py-2.5 px-3 text-right whitespace-nowrap">
-                                            <button
+                                            <div className="inline-flex items-center gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setEditingMember(m);
+                                                        const matchedSec = entitiesSectors.find(
+                                                            (s) =>
+                                                                m.sector &&
+                                                                s.name.toLowerCase() === m.sector.trim().toLowerCase()
+                                                        );
+                                                        setAddSectorId(matchedSec?.id || "");
+                                                        setAddForm({
+                                                            slNo: m.slNo || "",
+                                                            name: m.name || "",
+                                                            mobile: m.mobile || "",
+                                                            dob: m.dob || "",
+                                                            age: m.age || "",
+                                                            sector: matchedSec?.name || m.sector || "",
+                                                            unit: m.unit || "",
+                                                            educationType: m.educationType || "",
+                                                            course: m.course || "",
+                                                            institution: m.institution || "",
+                                                            job: m.job || "",
+                                                            jobLocation: m.jobLocation || "",
+                                                            jobPlace: m.jobPlace || "",
+                                                        });
+                                                        setShowAddModal(true);
+                                                    }}
+                                                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-[11px] font-semibold transition-colors cursor-pointer"
+                                                    title="Edit Member"
+                                                >
+                                                    <Edit2 size={12} />
+                                                    <span>Edit</span>
+                                                </button>
+                                                <button
                                                 type="button"
                                                 onClick={(e) => {
                                                     e.stopPropagation();
@@ -585,6 +676,7 @@ export default function AdminMembersPage() {
                                                 <ArrowRightLeft size={12} />
                                                 <span>Transfer</span>
                                             </button>
+                                            </div>
                                         </td>
                                         )}
                                     </tr>
@@ -789,9 +881,11 @@ export default function AdminMembersPage() {
                                     <Plus size={16} />
                                 </div>
                                 <div>
-                                    <h3 className="text-sm font-bold text-gray-900">Add New Member</h3>
+                                    <h3 className="text-sm font-bold text-gray-900">
+                                        {editingMember ? "Edit Member" : "Add New Member"}
+                                    </h3>
                                     <p className="text-[11px] text-gray-500">
-                                        Enter member details to add to the directory
+                                        {editingMember ? "Update member details" : "Enter member details to add to the directory"}
                                     </p>
                                 </div>
                             </div>
@@ -810,16 +904,21 @@ export default function AdminMembersPage() {
                                 if (!addForm.name.trim()) return;
                                 setAddingMember(true);
                                 try {
-                                    const res = await fetch("/api/admin/members", {
-                                        method: "POST",
+                                    const url = editingMember
+                                        ? `/api/admin/members/${editingMember.id}`
+                                        : "/api/admin/members";
+                                    const method = editingMember ? "PUT" : "POST";
+                                    const res = await fetch(url, {
+                                        method,
                                         headers: { "Content-Type": "application/json" },
                                         body: JSON.stringify(addForm),
                                     });
                                     const data = await res.json();
                                     if (!res.ok) {
-                                        throw new Error(data.error || "Failed to add member");
+                                        throw new Error(data.error || "Failed to save member");
                                     }
                                     setShowAddModal(false);
+                                    setEditingMember(null);
                                     setAddSectorId("");
                                     setAddForm({
                                         slNo: "",
