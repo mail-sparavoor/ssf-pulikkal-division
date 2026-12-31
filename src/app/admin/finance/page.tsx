@@ -239,16 +239,33 @@ export default function AdminFinancePage() {
                         {(() => {
                             const filteredSubs = subscriptions.filter((s) => {
                                 if (roleFilter === "SECRETARIAT" && !s.isSecretariat) return false;
-                                if (roleFilter === "EXECUTIVE" && s.isSecretariat) return false;
-                                const isFullyPaid = s.execPaid && (!s.isSecretariat || s.secPaid);
-                                if (subFilter === "PAID") return isFullyPaid;
-                                if (subFilter === "DUE") return !isFullyPaid;
+                                const isPaidForRole =
+                                    roleFilter === "SECRETARIAT"
+                                        ? s.secPaid
+                                        : roleFilter === "EXECUTIVE"
+                                          ? s.execPaid
+                                          : s.execPaid && (!s.isSecretariat || s.secPaid);
+                                if (subFilter === "PAID") return isPaidForRole;
+                                if (subFilter === "DUE") return !isPaidForRole;
                                 return true;
                             });
                             const formatSubsText = () => {
-                                const label = subFilter === "ALL" ? "All" : subFilter === "PAID" ? "Paid" : "Due";
-                                const header = `*Monthly Subscription - ${month} (${label})*`;
+                                const roleLabel =
+                                    roleFilter === "SECRETARIAT"
+                                        ? "Secretariat"
+                                        : roleFilter === "EXECUTIVE"
+                                          ? "Executive"
+                                          : "All";
+                                const statusLabel =
+                                    subFilter === "ALL" ? "All" : subFilter === "PAID" ? "Paid" : "Due";
+                                const header = `*Monthly Subscription - ${month} (${roleLabel} • ${statusLabel})*`;
                                 const lines = filteredSubs.map((s, idx) => {
+                                    if (roleFilter === "SECRETARIAT") {
+                                        return `${idx + 1}. ${s.memberName} (Sec: ${s.secPaid ? "✅ Paid" : "❌ Due"})`;
+                                    }
+                                    if (roleFilter === "EXECUTIVE") {
+                                        return `${idx + 1}. ${s.memberName} (Exec: ${s.execPaid ? "✅ Paid" : "❌ Due"})`;
+                                    }
                                     const execStr = `Exec: ${s.execPaid ? "✅ Paid" : "❌ Due"}`;
                                     const secStr = s.isSecretariat ? ` | Sec: ${s.secPaid ? "✅ Paid" : "❌ Due"}` : "";
                                     return `${idx + 1}. ${s.memberName} (${execStr}${secStr})`;
@@ -347,10 +364,14 @@ export default function AdminFinancePage() {
                     {subscriptions
                         .filter((s) => {
                             if (roleFilter === "SECRETARIAT" && !s.isSecretariat) return false;
-                            if (roleFilter === "EXECUTIVE" && s.isSecretariat) return false;
-                            const isFullyPaid = s.execPaid && (!s.isSecretariat || s.secPaid);
-                            if (subFilter === "PAID") return isFullyPaid;
-                            if (subFilter === "DUE") return !isFullyPaid;
+                            const isPaidForRole =
+                                roleFilter === "SECRETARIAT"
+                                    ? s.secPaid
+                                    : roleFilter === "EXECUTIVE"
+                                      ? s.execPaid
+                                      : s.execPaid && (!s.isSecretariat || s.secPaid);
+                            if (subFilter === "PAID") return isPaidForRole;
+                            if (subFilter === "DUE") return !isPaidForRole;
                             return true;
                         })
                         .map((s) => (

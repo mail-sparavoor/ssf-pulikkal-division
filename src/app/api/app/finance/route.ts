@@ -11,11 +11,17 @@ export async function GET() {
     }
 
     const digits = (session.mobile || "").replace(/\D/g, "").slice(-10);
+    const currentMonth = new Date().toISOString().slice(0, 7);
     const subscriptions = digits
         ? await prisma.monthlySubscription.findMany({
               where: {
                   mobile: { contains: digits },
                   month: { gte: "2027-01" },
+                  OR: [
+                      { month: { lte: currentMonth } },
+                      { execPaid: true },
+                      { secPaid: true },
+                  ],
               },
               orderBy: { month: "desc" },
           })
