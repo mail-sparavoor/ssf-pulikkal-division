@@ -82,6 +82,7 @@ export default function AppHomePage() {
     } | null>(null);
     const [roleLabel, setRoleLabel] = useState("");
     const [hasAdminAccess, setHasAdminAccess] = useState(false);
+    const [isExecutiveSecretary, setIsExecutiveSecretary] = useState(false);
     const [vapidKey, setVapidKey] = useState("");
     const [meetings, setMeetings] = useState<AppMeeting[]>([]);
     const [notifStatus, setNotifStatus] = useState<"default" | "granted" | "denied" | "unsupported">("default");
@@ -106,6 +107,7 @@ export default function AppHomePage() {
             const meData = await meRes.json();
             setMember(meData.member);
             setHasAdminAccess(Boolean(meData.hasAdminAccess));
+            setIsExecutiveSecretary(Boolean(meData.isExecutiveSecretary));
             setVapidKey(meData.vapidPublicKey || "");
             if (Array.isArray(meData.committeeRoles) && meData.committeeRoles.length > 0) {
                 const r = meData.committeeRoles[0];
@@ -261,6 +263,22 @@ export default function AppHomePage() {
                         </Link>
                     </div>
                 </div>
+            )}
+
+            {/* Executive Secretary Finance Control */}
+            {isExecutiveSecretary && (
+                <Link
+                    href="/app/office/finance"
+                    className="flex items-center justify-between bg-emerald-700 text-white rounded-2xl p-4 shadow-2xs hover:bg-emerald-800 transition-colors"
+                >
+                    <div>
+                        <p className="text-xs font-bold">Manage Division Finance</p>
+                        <p className="text-[11px] text-emerald-100">
+                            Income, Expense &amp; Monthly Subscriptions
+                        </p>
+                    </div>
+                    <ChevronRight size={16} className="text-emerald-200" />
+                </Link>
             )}
 
             {/* My Monthly Subscriptions */}

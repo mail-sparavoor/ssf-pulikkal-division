@@ -37,11 +37,15 @@ export async function GET() {
         const d = r.designation.trim().toLowerCase();
         return d === "president" || d === "general secretary";
     });
+    const isExecutiveSecretary = committeeRoles.some(
+        (r) => r.designation.trim().toLowerCase() === "executive secretary"
+    );
 
     return NextResponse.json({
         member,
         committeeRoles,
         hasAdminAccess: isPresidentOrGenSec,
+        isExecutiveSecretary,
         vapidPublicKey: process.env.VAPID_PUBLIC_KEY || "",
     });
 }

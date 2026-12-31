@@ -38,6 +38,7 @@ interface SubscriptionRow {
 export default function AdminFinancePage() {
     const [tab, setTab] = useState<"accounts" | "subscriptions">("accounts");
     const [subFilter, setSubFilter] = useState<"ALL" | "PAID" | "DUE">("ALL");
+    const [roleFilter, setRoleFilter] = useState<"ALL" | "SECRETARIAT" | "EXECUTIVE">("ALL");
     const [copiedSubs, setCopiedSubs] = useState(false);
     const [month, setMonth] = useState(() => {
         const now = new Date().toISOString().slice(0, 7);
@@ -211,6 +212,15 @@ export default function AdminFinancePage() {
                             Collected: <strong className="text-black">₹ {execCollected + secCollected}</strong>
                         </span>
                         <select
+                            value={roleFilter}
+                            onChange={(e) => setRoleFilter(e.target.value as any)}
+                            className="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white cursor-pointer"
+                        >
+                            <option value="ALL">All Members</option>
+                            <option value="SECRETARIAT">Secretariat Only</option>
+                            <option value="EXECUTIVE">Executive Only</option>
+                        </select>
+                        <select
                             value={subFilter}
                             onChange={(e) => setSubFilter(e.target.value as any)}
                             className="border border-gray-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-white cursor-pointer"
@@ -228,6 +238,8 @@ export default function AdminFinancePage() {
                         />
                         {(() => {
                             const filteredSubs = subscriptions.filter((s) => {
+                                if (roleFilter === "SECRETARIAT" && !s.isSecretariat) return false;
+                                if (roleFilter === "EXECUTIVE" && s.isSecretariat) return false;
                                 const isFullyPaid = s.execPaid && (!s.isSecretariat || s.secPaid);
                                 if (subFilter === "PAID") return isFullyPaid;
                                 if (subFilter === "DUE") return !isFullyPaid;
@@ -334,6 +346,8 @@ export default function AdminFinancePage() {
                 <div className="bg-white border border-gray-100 rounded-2xl shadow-2xs divide-y divide-gray-100">
                     {subscriptions
                         .filter((s) => {
+                            if (roleFilter === "SECRETARIAT" && !s.isSecretariat) return false;
+                            if (roleFilter === "EXECUTIVE" && s.isSecretariat) return false;
                             const isFullyPaid = s.execPaid && (!s.isSecretariat || s.secPaid);
                             if (subFilter === "PAID") return isFullyPaid;
                             if (subFilter === "DUE") return !isFullyPaid;
