@@ -59,6 +59,11 @@ export default function AdminDirectoratePage() {
         role: "Member",
     });
     const [savingMember, setSavingMember] = useState(false);
+    const [memberSearch, setMemberSearch] = useState("");
+    const [memberResults, setMemberResults] = useState<
+        Array<{ id: string; name: string | null; mobile: string | null; sector: string | null; unit: string | null }>
+    >([]);
+    const [searchingMembers, setSearchingMembers] = useState(false);
 
     const [showAddProject, setShowAddProject] = useState(false);
     const [editingProject, setEditingProject] = useState<DirectorateProject | null>(null);
@@ -91,6 +96,28 @@ export default function AdminDirectoratePage() {
     useEffect(() => {
         loadData();
     }, [loadData]);
+
+    useEffect(() => {
+        if (!showAddMember || memberSearch.trim().length < 2) {
+            setMemberResults([]);
+            return;
+        }
+        const t = setTimeout(async () => {
+            setSearchingMembers(true);
+            try {
+                const res = await fetch(
+                    `/api/admin/members?search=${encodeURIComponent(memberSearch.trim())}&limit=10`
+                );
+                const d = await res.json();
+                setMemberResults(d.members || []);
+            } catch {
+                setMemberResults([]);
+            } finally {
+                setSearchingMembers(false);
+            }
+        }, 250);
+        return () => clearTimeout(t);
+    }, [memberSearch, showAddMember]);
 
     const handleAddMember = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -381,6 +408,47 @@ export default function AdminDirectoratePage() {
                             </button>
                         </div>
                         <form onSubmit={handleAddMember} className="p-5 space-y-3 text-xs">
+                            <div className="bg-gray-50 border border-gray-200 rounded-xl p-3 space-y-1.5">
+                                <label className="block font-bold text-gray-600 uppercase tracking-wider text-[10px]">
+                                    Select from Members Directory
+                                </label>
+                                <input
+                                    type="text"
+                                    value={memberSearch}
+                                    onChange={(e) => setMemberSearch(e.target.value)}
+                                    placeholder="Search member by name or mobile..."
+                                    className="w-full border border-gray-200 bg-white rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-black"
+                                />
+                                {searchingMembers && <p className="text-[11px] text-gray-400">Searching...</p>}
+                                {memberResults.length > 0 && (
+                                    <div className="max-h-32 overflow-y-auto bg-white border border-gray-200 rounded-lg divide-y divide-gray-100">
+                                        {memberResults.map((m) => (
+                                            <button
+                                                key={m.id}
+                                                type="button"
+                                                onClick={() => {
+                                                    setMemberForm((prev) => ({
+                                                        ...prev,
+                                                        name: m.name || prev.name,
+                                                        mobile: m.mobile || prev.mobile,
+                                                    }));
+                                                    setMemberSearch("");
+                                                    setMemberResults([]);
+                                                }}
+                                                className="w-full text-left px-3 py-2 hover:bg-gray-50 cursor-pointer"
+                                            >
+                                                <div className="font-semibold text-gray-900">
+                                                    {m.name || "Unnamed"}{" "}
+                                                    {m.mobile && <span className="font-mono text-gray-500">({m.mobile})</span>}
+                                                </div>
+                                                <div className="text-[10px] text-gray-500">
+                                                    {[m.sector, m.unit].filter(Boolean).join(" • ")}
+                                                </div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                             <select
                                 value={memberForm.portfolio}
                                 onChange={(e) => setMemberForm({ ...memberForm, portfolio: e.target.value })}
