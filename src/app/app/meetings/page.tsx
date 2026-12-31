@@ -75,7 +75,10 @@ export default function AppMeetingsPage() {
                 </div>
             ) : (
                 <div className="space-y-3">
-                    {meetings.map((m) => (
+                    {meetings.map((m) => {
+                        const todayStr = new Date().toISOString().slice(0, 10);
+                        const isPast = m.date < todayStr;
+                        return (
                         <div
                             key={m.id}
                             className="bg-white border border-gray-100 rounded-2xl p-4 shadow-2xs space-y-3"
@@ -107,43 +110,39 @@ export default function AppMeetingsPage() {
                                 </span>
                             </div>
 
-                            {(m.myStatus || (m.attendanceStats && m.attendanceStats.total > 0)) && (
+                            {m.myStatus && (
                                 <div className="flex flex-wrap items-center gap-1.5">
-                                    {m.myStatus && (
-                                        <span
-                                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                                m.myStatus === "PRESENT"
-                                                    ? "bg-emerald-100 text-emerald-800"
-                                                    : "bg-red-100 text-red-800"
-                                            }`}
-                                        >
-                                            {m.myStatus === "PRESENT" ? "Present" : "Absent"}
-                                        </span>
-                                    )}
-                                    {m.attendanceStats && m.attendanceStats.total > 0 && (
-                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-zinc-100 text-zinc-600">
-                                            Present: {m.attendanceStats.present} / {m.attendanceStats.total}
-                                        </span>
-                                    )}
+                                    <span
+                                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                            m.myStatus === "PRESENT"
+                                                ? "bg-emerald-100 text-emerald-800"
+                                                : "bg-red-100 text-red-800"
+                                        }`}
+                                    >
+                                        {m.myStatus === "PRESENT" ? "Present" : "Absent"}
+                                    </span>
                                 </div>
                             )}
 
-                            <div className="grid grid-cols-2 gap-2 pt-1">
-                                <Link
-                                    href="/app/feedback"
-                                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100"
-                                >
-                                    <span>Request Leave</span>
-                                </Link>
-                                <Link
-                                    href="/app/feedback"
-                                    className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100"
-                                >
-                                    <span>Suggest Agenda</span>
-                                </Link>
-                            </div>
+                            {!isPast && (
+                                <div className="grid grid-cols-2 gap-2 pt-1">
+                                    <Link
+                                        href="/app/feedback"
+                                        className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100"
+                                    >
+                                        <span>Request Leave</span>
+                                    </Link>
+                                    <Link
+                                        href="/app/feedback"
+                                        className="flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-bold bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100"
+                                    >
+                                        <span>Suggest Agenda</span>
+                                    </Link>
+                                </div>
+                            )}
                         </div>
-                    ))}
+                        );
+                    })}
                 </div>
             )}
         </AppShell>

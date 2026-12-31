@@ -124,8 +124,8 @@ export default function AppMeetingDetailPage({
                             </span>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                            {meeting.myStatus && (
+                        {meeting.myStatus && (
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
                                 <span
                                     className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
                                         meeting.myStatus === "PRESENT"
@@ -135,37 +135,34 @@ export default function AppMeetingDetailPage({
                                 >
                                     Your Attendance: {meeting.myStatus === "PRESENT" ? "Present" : "Absent"}
                                 </span>
-                            )}
-                            {meeting.attendanceStats && meeting.attendanceStats.total > 0 && (
-                                <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-100 text-zinc-700">
-                                    Present: {meeting.attendanceStats.present} • Absent: {meeting.attendanceStats.absent}
-                                </span>
-                            )}
-                        </div>
+                            </div>
+                        )}
 
-                        <div className="grid grid-cols-3 gap-2 pt-2">
-                            <Link
-                                href="/app/feedback"
-                                className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100"
-                            >
-                                <span>Leave</span>
-                            </Link>
-                            <Link
-                                href="/app/feedback"
-                                className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100"
-                            >
-                                <span>Agenda</span>
-                            </Link>
-                            <a
-                                href={getGoogleCalendarUrl(meeting)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100"
-                            >
-                                <CalendarPlus size={13} />
-                                <span>Calendar</span>
-                            </a>
-                        </div>
+                        {meeting.date >= new Date().toISOString().slice(0, 10) && (
+                            <div className="grid grid-cols-3 gap-2 pt-2">
+                                <Link
+                                    href="/app/feedback"
+                                    className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100"
+                                >
+                                    <span>Leave</span>
+                                </Link>
+                                <Link
+                                    href="/app/feedback"
+                                    className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-gray-50 border border-gray-200 text-gray-800 hover:bg-gray-100"
+                                >
+                                    <span>Agenda</span>
+                                </Link>
+                                <a
+                                    href={getGoogleCalendarUrl(meeting)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center justify-center gap-1 py-2.5 rounded-xl text-[11px] font-bold bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-100"
+                                >
+                                    <CalendarPlus size={13} />
+                                    <span>Calendar</span>
+                                </a>
+                            </div>
+                        )}
                     </div>
 
                     <div className="bg-white border border-gray-100 rounded-2xl p-5 shadow-2xs space-y-3">
