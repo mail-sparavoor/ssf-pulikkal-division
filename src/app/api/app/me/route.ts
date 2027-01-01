@@ -40,12 +40,16 @@ export async function GET() {
     const isExecutiveSecretary = committeeRoles.some(
         (r) => r.designation.trim().toLowerCase() === "executive secretary"
     );
+    const isSecretariat = committeeRoles.some(
+        (r) => r.designation.trim().toLowerCase() !== "executive member"
+    );
 
     return NextResponse.json({
         member,
         committeeRoles,
         hasAdminAccess: isPresidentOrGenSec,
         isExecutiveSecretary,
+        isSecretariat,
         vapidPublicKey: process.env.VAPID_PUBLIC_KEY || "",
     });
 }

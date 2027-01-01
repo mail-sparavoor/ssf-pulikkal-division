@@ -83,6 +83,7 @@ export default function AppHomePage() {
     const [roleLabel, setRoleLabel] = useState("");
     const [hasAdminAccess, setHasAdminAccess] = useState(false);
     const [isExecutiveSecretary, setIsExecutiveSecretary] = useState(false);
+    const [isSecretariat, setIsSecretariat] = useState(false);
     const [vapidKey, setVapidKey] = useState("");
     const [meetings, setMeetings] = useState<AppMeeting[]>([]);
     const [notifStatus, setNotifStatus] = useState<"default" | "granted" | "denied" | "unsupported">("default");
@@ -108,6 +109,7 @@ export default function AppHomePage() {
             setMember(meData.member);
             setHasAdminAccess(Boolean(meData.hasAdminAccess));
             setIsExecutiveSecretary(Boolean(meData.isExecutiveSecretary));
+            setIsSecretariat(Boolean(meData.isSecretariat));
             setVapidKey(meData.vapidPublicKey || "");
             if (Array.isArray(meData.committeeRoles) && meData.committeeRoles.length > 0) {
                 const r = meData.committeeRoles[0];
@@ -278,6 +280,24 @@ export default function AppHomePage() {
                         </p>
                     </div>
                     <ChevronRight size={16} className="text-emerald-200" />
+                </Link>
+            )}
+
+            {/* Monthly Chart for Secretariat Members */}
+            {isSecretariat && (
+                <Link
+                    href="/app/monthly-chart"
+                    className="flex items-center justify-between bg-white border border-gray-100 rounded-2xl p-4 shadow-2xs hover:border-black transition-colors"
+                >
+                    <div>
+                        <p className="text-xs font-bold text-gray-900">Monthly Chart</p>
+                        <p className="text-[11px] text-gray-500">
+                            {isExecutiveSecretary
+                                ? "View & schedule monthly meetings and programs"
+                                : "View monthly schedule & programs"}
+                        </p>
+                    </div>
+                    <ChevronRight size={16} className="text-gray-400" />
                 </Link>
             )}
 
