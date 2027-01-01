@@ -148,14 +148,7 @@ export default function AdminMonthlyChartPage() {
 
     const formatChartText = () => {
         const header = `*Monthly Chart - ${month}*`;
-        const lines = items.map((item, idx) => {
-            const meta = [item.itemType, item.portfolio, item.time, item.location]
-                .filter(Boolean)
-                .join(" • ");
-            return `${idx + 1}. *${item.date}* - ${item.title} (${meta}) ${
-                item.status === "Completed" ? "✅" : "📅"
-            }`;
-        });
+        const lines = items.map((item, idx) => `${idx + 1}. *${item.date}* - ${item.title}`);
         return `${header}\n\n${lines.join("\n")}`;
     };
 
