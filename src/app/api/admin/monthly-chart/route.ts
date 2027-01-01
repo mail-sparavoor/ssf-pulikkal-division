@@ -8,10 +8,34 @@ export async function GET(request: NextRequest) {
         const { searchParams } = new URL(request.url);
         const month = (searchParams.get("month") || new Date().toISOString().slice(0, 7)).trim();
 
-        const items = await prisma.monthlyChartItem.findMany({
-            where: { month },
-            orderBy: [{ date: "asc" }, { createdAt: "asc" }],
-        });
+        const [chartItems, meetings] = await Promise.all([
+            prisma.monthlyChartItem.findMany({
+                where: { month },
+                orderBy: [{ date: "asc" }, { createdAt: "asc" }],
+            }),
+            prisma.meeting.findMany({
+                where: { date: { startsWith: month } },
+                orderBy: [{ date: "asc" }, { createdAt: "asc" }],
+            }),
+        ]);
+
+        const meetingItems = meetings.map((m) => ({
+            id: `meeting-${m.id}`,
+            month,
+            date: m.date,
+            title: m.name,
+            itemType: "Meeting",
+            portfolio: m.meetingType,
+            time: m.time,
+            location: m.location,
+            notes: null,
+            status: "Planned" as const,
+            isFromMeetings: true,
+        }));
+
+        const items = [...chartItems, ...meetingItems].sort((a, b) =>
+            a.date.localeCompare(b.date)
+        );
 
         return NextResponse.json({ items });
     } catch (error: any) {
