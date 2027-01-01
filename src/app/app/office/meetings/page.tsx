@@ -191,6 +191,7 @@ export default function AppOfficeMeetingsPage() {
                                 <option value="Secretariat">Secretariat</option>
                                 <option value="Executive">Executive</option>
                                 <option value="Sec Meet">Sec Meet</option>
+                                <option value="SO Meet">SO Meet</option>
                             </select>
                             <div className="grid grid-cols-2 gap-2">
                                 <input

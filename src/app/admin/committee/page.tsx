@@ -22,7 +22,7 @@ import {
 
 interface CommitteeMember {
     id: string;
-    committeeType: "DIVISION" | "SECTOR" | "UNIT";
+    committeeType: "DIVISION" | "SECTOR" | "UNIT" | "SO";
     name: string;
     mobile: string;
     sector: string;
@@ -61,7 +61,8 @@ export default function AdminCommitteePage() {
     const { data: session } = useSession();
     const isSuperAdmin = ((session?.user as any)?.role || "SUPER_ADMIN") === "SUPER_ADMIN";
 
-    const [activeTab, setActiveTab] = useState<"DIVISION" | "SECTOR" | "UNIT">("DIVISION");
+    const [activeTab, setActiveTab] = useState<"DIVISION" | "SECTOR" | "UNIT" | "SO">("DIVISION");
+    const [divisionMembers, setDivisionMembers] = useState<CommitteeMember[]>([]);
     const [members, setMembers] = useState<CommitteeMember[]>([]);
     const [loading, setLoading] = useState(true);
     const [sectorFilter, setSectorFilter] = useState("ALL");
@@ -119,6 +120,12 @@ export default function AdminCommitteePage() {
             .then((r) => r.json())
             .then((d) => {
                 if (d.sectors) setEntitiesSectors(d.sectors);
+            })
+            .catch(() => {});
+        fetch("/api/admin/committee?committeeType=DIVISION")
+            .then((r) => r.json())
+            .then((d) => {
+                if (Array.isArray(d.members)) setDivisionMembers(d.members);
             })
             .catch(() => {});
     }, []);
@@ -184,7 +191,7 @@ export default function AdminCommitteePage() {
             mobile: "",
             sector: sectorFilter !== "ALL" ? sectorFilter : "",
             unit: activeTab === "UNIT" && unitFilter !== "ALL" ? unitFilter : "",
-            designation: "Secretariat Member",
+            designation: activeTab === "SO" ? "SO" : "Secretariat Member",
         });
         setShowModal(true);
     };
@@ -404,6 +411,20 @@ export default function AdminCommitteePage() {
                     }`}
                 >
                     Unit Committee
+                </button>
+                <button
+                    type="button"
+                    onClick={() => {
+                        setActiveTab("SO");
+                        setUnitFilter("ALL");
+                    }}
+                    className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                        activeTab === "SO"
+                            ? "bg-black text-white"
+                            : "bg-white text-gray-600 border border-gray-200 hover:border-black"
+                    }`}
+                >
+                    SO (Sector Observers)
                 </button>
             </div>
 
@@ -886,6 +907,37 @@ export default function AdminCommitteePage() {
                             {formError && (
                                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 font-medium">
                                     {formError}
+                                </div>
+                            )}
+
+                            {/* Search from Members Directory or Division Executive (for SO) */}
+                            {!editing && activeTab === "SO" && divisionMembers.length > 0 && (
+                                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-1.5">
+                                    <label className="block font-bold text-blue-800 uppercase tracking-wider text-[10px]">
+                                        Select Division Executive Member (SO)
+                                    </label>
+                                    <select
+                                        defaultValue=""
+                                        onChange={(e) => {
+                                            const sel = divisionMembers.find((dm) => dm.id === e.target.value);
+                                            if (sel) {
+                                                setForm((prev) => ({
+                                                    ...prev,
+                                                    name: sel.name,
+                                                    mobile: sel.mobile,
+                                                    designation: "SO",
+                                                }));
+                                            }
+                                        }}
+                                        className="w-full border border-blue-200 bg-white rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
+                                    >
+                                        <option value="">-- Select Division Executive --</option>
+                                        {divisionMembers.map((dm) => (
+                                            <option key={dm.id} value={dm.id}>
+                                                {dm.name} ({dm.designation})
+                                            </option>
+                                        ))}
+                                    </select>
                                 </div>
                             )}
 

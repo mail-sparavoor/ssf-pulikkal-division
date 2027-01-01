@@ -25,7 +25,7 @@ export async function PUT(
                 ? body.committeeType.toUpperCase()
                 : existing.committeeType;
         const committeeType =
-            rawType === "DIVISION" ? "DIVISION" : rawType === "UNIT" ? "UNIT" : "SECTOR";
+            rawType === "DIVISION" ? "DIVISION" : rawType === "UNIT" ? "UNIT" : rawType === "SO" ? "SO" : "SECTOR";
         const name = typeof body?.name === "string" ? body.name.trim() : existing.name;
         const mobile = typeof body?.mobile === "string" ? body.mobile.trim() : existing.mobile;
         const sector = typeof body?.sector === "string" ? body.sector.trim() : existing.sector;

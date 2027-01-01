@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
         const search = (searchParams.get("search") || "").trim().toLowerCase();
 
         const where: any = {};
-        if (committeeType === "DIVISION" || committeeType === "SECTOR" || committeeType === "UNIT") {
+        if (committeeType === "DIVISION" || committeeType === "SECTOR" || committeeType === "UNIT" || committeeType === "SO") {
             where.committeeType = committeeType;
         }
         if (sector && sector !== "ALL") {
@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
         const body = await request.json();
         const rawType = typeof body?.committeeType === "string" ? body.committeeType.toUpperCase() : "SECTOR";
         const committeeType =
-            rawType === "DIVISION" ? "DIVISION" : rawType === "UNIT" ? "UNIT" : "SECTOR";
+            rawType === "DIVISION" ? "DIVISION" : rawType === "UNIT" ? "UNIT" : rawType === "SO" ? "SO" : "SECTOR";
         const name = typeof body?.name === "string" ? body.name.trim() : "";
         const mobile = typeof body?.mobile === "string" ? body.mobile.trim() : "";
         const sector =

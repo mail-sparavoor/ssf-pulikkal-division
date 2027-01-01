@@ -28,7 +28,7 @@ interface AgendaItem {
 interface Meeting {
     id: string;
     name: string;
-    meetingType: "Secretariat" | "Executive" | "Sec Meet";
+    meetingType: "Secretariat" | "Executive" | "Sec Meet" | "SO Meet";
     date: string;
     time: string;
     location: string;
@@ -49,13 +49,13 @@ interface AttendanceRecord {
     status: "PRESENT" | "ABSENT";
 }
 
-const MEETING_TYPES = ["Secretariat", "Executive", "Sec Meet"] as const;
+const MEETING_TYPES = ["Secretariat", "Executive", "Sec Meet", "SO Meet"] as const;
 
 export default function AdminMeetingsPage() {
     const [meetings, setMeetings] = useState<Meeting[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState("");
-    const [typeFilter, setTypeFilter] = useState<"ALL" | "Secretariat" | "Executive" | "Sec Meet">("ALL");
+    const [typeFilter, setTypeFilter] = useState<"ALL" | "Secretariat" | "Executive" | "Sec Meet" | "SO Meet">("ALL");
     const [copiedId, setCopiedId] = useState<string | null>(null);
     const [viewMeeting, setViewMeeting] = useState<Meeting | null>(null);
     const [copiedAttendance, setCopiedAttendance] = useState(false);
@@ -66,7 +66,7 @@ export default function AdminMeetingsPage() {
     const [saving, setSaving] = useState(false);
     const [form, setForm] = useState({
         name: "",
-        meetingType: "Secretariat" as "Secretariat" | "Executive" | "Sec Meet",
+        meetingType: "Secretariat" as "Secretariat" | "Executive" | "Sec Meet" | "SO Meet",
         date: "",
         time: "",
         location: "",
@@ -328,7 +328,11 @@ export default function AdminMeetingsPage() {
                 );
             } else {
                 let committeeMembers: any[] = [];
-                if (m.meetingType === "Sec Meet") {
+                if (m.meetingType === "SO Meet") {
+                    const cRes = await fetch(`/api/admin/committee?committeeType=SO`);
+                    const cData = await cRes.json();
+                    committeeMembers = cData.members || [];
+                } else if (m.meetingType === "Sec Meet") {
                     const cRes = await fetch(`/api/admin/committee?committeeType=SECTOR`);
                     const cData = await cRes.json();
                     committeeMembers = (cData.members || []).filter((cm: any) => {
@@ -576,7 +580,8 @@ export default function AdminMeetingsPage() {
                                                 meetingType: e.target.value as
                                                     | "Secretariat"
                                                     | "Executive"
-                                                    | "Sec Meet",
+                                                    | "Sec Meet"
+                                                    | "SO Meet",
                                             })
                                         }
                                         className="w-full border border-gray-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-black cursor-pointer"
