@@ -243,17 +243,15 @@ export default function AdminFinancePage() {
                                 return true;
                             });
                             const formatSubsText = () => {
-                                const roleLabel =
-                                    roleFilter === "SECRETARIAT"
-                                        ? "Secretariat"
-                                        : roleFilter === "EXECUTIVE"
-                                          ? "Executive"
-                                          : "All";
-                                const statusLabel =
-                                    subFilter === "ALL" ? "All" : subFilter === "PAID" ? "Paid" : "Due";
-                                const header = `*Monthly Subscription - ${month} (${roleLabel} • ${statusLabel})*`;
+                                const malayalamMonths = [
+                                    "ജനുവരി", "ഫെബ്രുവരി", "മാർച്ച്", "ഏപ്രിൽ", "മേയ്", "ജൂൺ",
+                                    "ജൂലൈ", "ഓഗസ്റ്റ്", "സെപ്റ്റംബർ", "ഒക്ടോബർ", "നവംബർ", "ഡിസംബർ",
+                                ];
+                                const [yr, mo] = month.split("-");
+                                const moName = malayalamMonths[(parseInt(mo, 10) || 1) - 1] || mo;
+                                const header = `*വരിസംഖ്യ - ${yr} (${moName})*`;
                                 const lines = filteredSubs.map(
-                                    (s, idx) => `${idx + 1}. ${s.memberName} (${s.execPaid ? "✅ Paid" : "❌ Due"})`
+                                    (s, idx) => `${idx + 1}. ${s.memberName} ${s.execPaid ? "✅" : "❌"}`
                                 );
                                 return `${header}\n\n${lines.join("\n")}`;
                             };
