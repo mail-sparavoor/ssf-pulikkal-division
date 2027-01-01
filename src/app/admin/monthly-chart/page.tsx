@@ -147,8 +147,18 @@ export default function AdminMonthlyChartPage() {
     };
 
     const formatChartText = () => {
-        const header = `*Monthly Chart - ${month}*`;
-        const lines = items.map((item, idx) => `${idx + 1}. *${item.date}* - ${item.title}`);
+        const months = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December",
+        ];
+        const [yr, mo] = month.split("-");
+        const moName = months[(parseInt(mo, 10) || 1) - 1] || mo;
+        const header = `*Monthly Chart - ${moName} ${yr}*`;
+        const lines = items.map((item, idx) => {
+            const [y, m, d] = (item.date || "").split("-");
+            const formattedDate = d && m && y ? `${d}-${m}-${y}` : item.date;
+            return `${idx + 1}. *${formattedDate}* - ${item.title}`;
+        });
         return `${header}\n\n${lines.join("\n")}`;
     };
 
