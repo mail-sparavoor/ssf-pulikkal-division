@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
     try {
         const meetings = await prisma.meeting.findMany({
-            orderBy: { createdAt: "desc" },
+            orderBy: [{ date: "desc" }, { createdAt: "desc" }],
             include: {
                 attendances: {
                     select: { status: true },

@@ -211,8 +211,13 @@ export default function AppHomePage() {
         );
     }
 
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const upcomingMeetings = meetings.filter((m) => m.date >= todayStr).slice(0, 5);
+    const today = new Date();
+    const todayStr = today.toISOString().slice(0, 10);
+    const sevenDaysLater = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const sevenDaysStr = sevenDaysLater.toISOString().slice(0, 10);
+    const upcomingMeetings = meetings
+        .filter((m) => m.date >= todayStr && m.date <= sevenDaysStr)
+        .slice(0, 5);
 
     return (
         <AppShell>

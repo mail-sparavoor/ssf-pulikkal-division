@@ -449,7 +449,7 @@ export default function AdminMeetingsPage() {
                     No meetings created yet. Click &quot;Create Meeting&quot; to get started.
                 </div>
             ) : (
-                <div className="grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {meetings
                         .filter((m) => {
                             if (typeFilter !== "ALL" && m.meetingType !== typeFilter) return false;
@@ -468,154 +468,66 @@ export default function AdminMeetingsPage() {
                             return true;
                         })
                         .map((m) => (
-                        <div
-                            key={m.id}
-                            className="bg-white border border-gray-100 rounded-2xl p-5 shadow-2xs space-y-4"
-                        >
-                            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center gap-2 flex-wrap">
-                                        <button
-                                            type="button"
-                                            onClick={() => setViewMeeting(m)}
-                                            className="text-base font-bold text-gray-900 hover:underline text-left cursor-pointer"
-                                        >
-                                            {m.name}
-                                        </button>
-                                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-100 text-zinc-800">
+                            <div
+                                key={m.id}
+                                onClick={() => setViewMeeting(m)}
+                                className="bg-white border border-gray-100 hover:border-black rounded-2xl p-5 shadow-2xs space-y-3 cursor-pointer transition-all flex flex-col justify-between"
+                            >
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-100 text-zinc-800">
                                             {m.meetingType}
                                         </span>
+                                        {m.attendanceStats.total > 0 && (
+                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">
+                                                {m.attendanceStats.present}/{m.attendanceStats.total} Present
+                                            </span>
+                                        )}
                                     </div>
-                                    <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                                        <span className="inline-flex items-center gap-1">
-                                            <Calendar size={13} /> {m.date}
-                                        </span>
-                                        <span className="inline-flex items-center gap-1">
-                                            <Clock size={13} /> {m.time}
-                                        </span>
-                                        <span className="inline-flex items-center gap-1">
-                                            <MapPin size={13} /> {m.location}
-                                        </span>
+                                    <h2 className="text-base font-bold text-gray-900">{m.name}</h2>
+                                    <div className="space-y-1 text-xs text-gray-500">
+                                        <p className="flex items-center gap-1.5">
+                                            <Calendar size={12} /> {m.date} • {m.time}
+                                        </p>
+                                        <p className="flex items-center gap-1.5 truncate">
+                                            <MapPin size={12} /> {m.location}
+                                        </p>
                                     </div>
                                 </div>
 
-                                <div className="flex flex-wrap items-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() => setViewMeeting(m)}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 cursor-pointer"
-                                    >
-                                        <span>View Agenda</span>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={async () => {
-                                            try {
-                                                const res = await fetch("/api/push/send", {
-                                                    method: "POST",
-                                                    headers: { "Content-Type": "application/json" },
-                                                    body: JSON.stringify({
-                                                        title: `Reminder: ${m.name}`,
-                                                        body: `${m.date} • ${m.time} at ${m.location}`,
-                                                        url: `/app/meetings/${m.id}`,
-                                                    }),
-                                                });
-                                                const d = await res.json();
-                                                if (res.ok) {
-                                                    alert(`Reminder sent (${d.sent || 0} devices).`);
-                                                } else {
-                                                    alert(d.error || "Failed to send reminder");
-                                                }
-                                            } catch {
-                                                alert("Failed to send reminder");
-                                            }
-                                        }}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-800 cursor-pointer"
-                                    >
-                                        <span>Send Reminder</span>
-                                    </button>
-
+                                <div
+                                    className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs"
+                                    onClick={(e) => e.stopPropagation()}
+                                >
                                     <button
                                         type="button"
                                         onClick={() => openAttendance(m)}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold cursor-pointer"
                                     >
-                                        <ListChecks size={13} />
-                                        <span>
-                                            Attendance{" "}
-                                            {m.attendanceStats.total > 0
-                                                ? `(${m.attendanceStats.present}/${m.attendanceStats.total})`
-                                                : ""}
-                                        </span>
+                                        <ListChecks size={12} />
+                                        <span>Attendance</span>
                                     </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={async () => {
-                                            try {
-                                                await navigator.clipboard.writeText(
-                                                    formatMeetingText(m)
-                                                );
-                                                setCopiedId(m.id);
-                                                setTimeout(() => setCopiedId(null), 2000);
-                                            } catch {
-                                                alert("Failed to copy");
-                                            }
-                                        }}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 cursor-pointer"
-                                    >
-                                        {copiedId === m.id ? (
-                                            <>
-                                                <Check size={13} className="text-emerald-600" />
-                                                <span className="text-emerald-700">Copied!</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Copy size={13} />
-                                                <span>Copy</span>
-                                            </>
-                                        )}
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => {
-                                            window.open(
-                                                `https://wa.me/?text=${encodeURIComponent(
-                                                    formatMeetingText(m)
-                                                )}`,
-                                                "_blank",
-                                                "noopener,noreferrer"
-                                            );
-                                        }}
-                                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
-                                    >
-                                        <Share2 size={13} />
-                                        <span>WhatsApp</span>
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => openEdit(m)}
-                                        className="p-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 cursor-pointer"
-                                        title="Edit"
-                                    >
-                                        <Edit2 size={13} />
-                                    </button>
-
-                                    <button
-                                        type="button"
-                                        onClick={() => handleDeleteMeeting(m)}
-                                        className="p-1.5 rounded-xl border border-gray-200 bg-white hover:bg-red-50 text-red-600 cursor-pointer"
-                                        title="Delete"
-                                    >
-                                        <Trash2 size={13} />
-                                    </button>
+                                    <div className="flex items-center gap-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => openEdit(m)}
+                                            className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 cursor-pointer"
+                                            title="Edit"
+                                        >
+                                            <Edit2 size={12} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDeleteMeeting(m)}
+                                            className="p-1.5 rounded-lg border border-gray-200 bg-white hover:bg-red-50 text-red-600 cursor-pointer"
+                                            title="Delete"
+                                        >
+                                            <Trash2 size={12} />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    ))}
+                        ))}
                 </div>
             )}
 
