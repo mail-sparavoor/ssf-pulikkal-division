@@ -47,6 +47,7 @@ const PORTFOLIOS = [
 
 export default function AdminMonthlyChartPage() {
     const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+    const [viewMode, setViewMode] = useState<"calendar" | "list">("calendar");
     const [items, setItems] = useState<ChartItem[]>([]);
     const [loading, setLoading] = useState(true);
     const [copied, setCopied] = useState(false);
@@ -195,6 +196,26 @@ export default function AdminMonthlyChartPage() {
                 </div>
 
                 <div className="flex items-center gap-2">
+                    <div className="inline-flex rounded-xl border border-gray-200 p-0.5 bg-gray-50">
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("calendar")}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                                viewMode === "calendar" ? "bg-black text-white" : "text-gray-600"
+                            }`}
+                        >
+                            Calendar
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setViewMode("list")}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                                viewMode === "list" ? "bg-black text-white" : "text-gray-600"
+                            }`}
+                        >
+                            List
+                        </button>
+                    </div>
                     <button
                         type="button"
                         disabled={items.length === 0}
@@ -231,6 +252,89 @@ export default function AdminMonthlyChartPage() {
                     <Loader2 size={20} className="animate-spin mx-auto mb-2" />
                     Loading chart...
                 </div>
+            ) : viewMode === "calendar" ? (
+                (() => {
+                    const [yrStr, moStr] = month.split("-");
+                    const year = parseInt(yrStr, 10);
+                    const monthIdx = parseInt(moStr, 10) - 1;
+                    const firstDay = new Date(year, monthIdx, 1).getDay();
+                    const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+                    const cells: Array<number | null> = [
+                        ...Array(firstDay).fill(null),
+                        ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+                    ];
+                    while (cells.length % 7 !== 0) cells.push(null);
+
+                    return (
+                        <div className="bg-white border border-gray-100 rounded-2xl shadow-2xs overflow-hidden">
+                            <div className="grid grid-cols-7 bg-gray-50 border-b border-gray-100 text-center text-[11px] font-bold uppercase text-gray-500 py-2.5">
+                                <div>Sun</div>
+                                <div>Mon</div>
+                                <div>Tue</div>
+                                <div>Wed</div>
+                                <div>Thu</div>
+                                <div>Fri</div>
+                                <div>Sat</div>
+                            </div>
+                            <div className="grid grid-cols-7 divide-x divide-y divide-gray-100">
+                                {cells.map((day, idx) => {
+                                    if (!day) {
+                                        return <div key={idx} className="min-h-[84px] sm:min-h-[104px] bg-gray-50/40" />;
+                                    }
+                                    const dateStr = `${month}-${String(day).padStart(2, "0")}`;
+                                    const dayItems = items.filter((i) => i.date === dateStr);
+                                    return (
+                                        <div
+                                            key={idx}
+                                            onClick={() => {
+                                                setEditing(null);
+                                                setForm({
+                                                    date: dateStr,
+                                                    title: "",
+                                                    itemType: "Program",
+                                                    portfolio: "Division",
+                                                    time: "",
+                                                    location: "",
+                                                    notes: "",
+                                                });
+                                                setShowModal(true);
+                                            }}
+                                            className="min-h-[84px] sm:min-h-[104px] p-1.5 sm:p-2 hover:bg-zinc-50 cursor-pointer transition-colors flex flex-col gap-1"
+                                        >
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-xs font-bold text-gray-700">{day}</span>
+                                                <Plus size={11} className="text-gray-300" />
+                                            </div>
+                                            <div className="space-y-1">
+                                                {dayItems.map((it) => (
+                                                    <div
+                                                        key={it.id}
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            openEdit(it);
+                                                        }}
+                                                        className={`px-1.5 py-0.5 rounded text-[10px] font-semibold truncate ${
+                                                            it.status === "Completed"
+                                                                ? "bg-emerald-100 text-emerald-800 line-through"
+                                                                : it.itemType === "Meeting"
+                                                                  ? "bg-blue-100 text-blue-800"
+                                                                  : it.itemType === "Project"
+                                                                    ? "bg-purple-100 text-purple-800"
+                                                                    : "bg-zinc-100 text-zinc-800"
+                                                        }`}
+                                                        title={`${it.title} (${it.itemType})`}
+                                                    >
+                                                        {it.title}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    );
+                })()
             ) : items.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-gray-100 p-12 text-center text-gray-400 text-xs">
                     No items scheduled for {month}. Click &quot;Schedule Item&quot; to add.
