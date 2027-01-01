@@ -128,7 +128,6 @@ export default function AdminFinancePage() {
     };
 
     const execCollected = subscriptions.filter((s) => s.execPaid).length * 100;
-    const secCollected = subscriptions.filter((s) => s.isSecretariat && s.secPaid).length * 100;
 
     return (
         <div className="space-y-6">
@@ -139,7 +138,7 @@ export default function AdminFinancePage() {
                         <span>Division Finance</span>
                     </h1>
                     <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                        Division Income/Expense accounts &amp; Monthly Subscriptions (₹100 Exec + ₹100 Sec)
+                        Division Income/Expense accounts &amp; Monthly Subscriptions (₹100/month)
                     </p>
                 </div>
 
@@ -209,7 +208,7 @@ export default function AdminFinancePage() {
                 {tab === "subscriptions" && (
                     <div className="flex flex-wrap items-center gap-2">
                         <span className="text-xs font-semibold text-gray-600">
-                            Collected: <strong className="text-black">₹ {execCollected + secCollected}</strong>
+                            Collected: <strong className="text-black">₹ {execCollected}</strong>
                         </span>
                         <select
                             value={roleFilter}
@@ -239,14 +238,8 @@ export default function AdminFinancePage() {
                         {(() => {
                             const filteredSubs = subscriptions.filter((s) => {
                                 if (roleFilter === "SECRETARIAT" && !s.isSecretariat) return false;
-                                const isPaidForRole =
-                                    roleFilter === "SECRETARIAT"
-                                        ? s.secPaid
-                                        : roleFilter === "EXECUTIVE"
-                                          ? s.execPaid
-                                          : s.execPaid && (!s.isSecretariat || s.secPaid);
-                                if (subFilter === "PAID") return isPaidForRole;
-                                if (subFilter === "DUE") return !isPaidForRole;
+                                if (subFilter === "PAID") return s.execPaid;
+                                if (subFilter === "DUE") return !s.execPaid;
                                 return true;
                             });
                             const formatSubsText = () => {
@@ -259,17 +252,9 @@ export default function AdminFinancePage() {
                                 const statusLabel =
                                     subFilter === "ALL" ? "All" : subFilter === "PAID" ? "Paid" : "Due";
                                 const header = `*Monthly Subscription - ${month} (${roleLabel} • ${statusLabel})*`;
-                                const lines = filteredSubs.map((s, idx) => {
-                                    if (roleFilter === "SECRETARIAT") {
-                                        return `${idx + 1}. ${s.memberName} (Sec: ${s.secPaid ? "✅ Paid" : "❌ Due"})`;
-                                    }
-                                    if (roleFilter === "EXECUTIVE") {
-                                        return `${idx + 1}. ${s.memberName} (Exec: ${s.execPaid ? "✅ Paid" : "❌ Due"})`;
-                                    }
-                                    const execStr = `Exec: ${s.execPaid ? "✅ Paid" : "❌ Due"}`;
-                                    const secStr = s.isSecretariat ? ` | Sec: ${s.secPaid ? "✅ Paid" : "❌ Due"}` : "";
-                                    return `${idx + 1}. ${s.memberName} (${execStr}${secStr})`;
-                                });
+                                const lines = filteredSubs.map(
+                                    (s, idx) => `${idx + 1}. ${s.memberName} (${s.execPaid ? "✅ Paid" : "❌ Due"})`
+                                );
                                 return `${header}\n\n${lines.join("\n")}`;
                             };
                             return (
@@ -364,14 +349,8 @@ export default function AdminFinancePage() {
                     {subscriptions
                         .filter((s) => {
                             if (roleFilter === "SECRETARIAT" && !s.isSecretariat) return false;
-                            const isPaidForRole =
-                                roleFilter === "SECRETARIAT"
-                                    ? s.secPaid
-                                    : roleFilter === "EXECUTIVE"
-                                      ? s.execPaid
-                                      : s.execPaid && (!s.isSecretariat || s.secPaid);
-                            if (subFilter === "PAID") return isPaidForRole;
-                            if (subFilter === "DUE") return !isPaidForRole;
+                            if (subFilter === "PAID") return s.execPaid;
+                            if (subFilter === "DUE") return !s.execPaid;
                             return true;
                         })
                         .map((s) => (
@@ -393,22 +372,8 @@ export default function AdminFinancePage() {
                                     }`}
                                 >
                                     {s.execPaid && <Check size={12} />}
-                                    <span>Exec ₹100</span>
+                                    <span>₹100 {s.execPaid ? "Paid" : "Due"}</span>
                                 </button>
-                                {s.isSecretariat && (
-                                    <button
-                                        type="button"
-                                        onClick={() => toggleSub(s, "secPaid", !s.secPaid)}
-                                        className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border font-bold cursor-pointer ${
-                                            s.secPaid
-                                                ? "bg-emerald-600 text-white border-emerald-600"
-                                                : "bg-gray-50 text-gray-700 border-gray-200"
-                                        }`}
-                                    >
-                                        {s.secPaid && <Check size={12} />}
-                                        <span>Sec ₹100</span>
-                                    </button>
-                                )}
                             </div>
                         </div>
                     ))}

@@ -45,7 +45,7 @@ export default function AppFinancePage() {
                 <div>
                     <h1 className="text-base font-bold text-gray-900">My Monthly Subscriptions</h1>
                     <p className="text-[11px] text-gray-500">
-                        Executive ₹100/month • Secretariat +₹100/month
+                        Monthly Subscription: ₹100/month
                     </p>
                 </div>
             </div>
@@ -67,9 +67,7 @@ export default function AppFinancePage() {
                         <div key={s.id} className="bg-white border border-gray-100 rounded-2xl p-4 space-y-2 text-xs">
                             <div className="flex items-center justify-between">
                                 <span className="font-bold text-sm text-gray-900">{s.month}</span>
-                                <span className="font-bold text-gray-600">
-                                    Total: ₹{s.isSecretariat ? 200 : 100}
-                                </span>
+                                <span className="font-bold text-gray-600">₹100</span>
                             </div>
                             <div className="flex flex-wrap gap-2">
                                 <span
@@ -80,20 +78,8 @@ export default function AppFinancePage() {
                                     }`}
                                 >
                                     {s.execPaid ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                                    Executive ₹100: {s.execPaid ? "Paid" : "Due"}
+                                    ₹100: {s.execPaid ? "Paid" : "Due"}
                                 </span>
-                                {s.isSecretariat && (
-                                    <span
-                                        className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl font-bold ${
-                                            s.secPaid
-                                                ? "bg-emerald-100 text-emerald-800"
-                                                : "bg-red-100 text-red-800"
-                                        }`}
-                                    >
-                                        {s.secPaid ? <CheckCircle2 size={12} /> : <Clock size={12} />}
-                                        Secretariat ₹100: {s.secPaid ? "Paid" : "Due"}
-                                    </span>
-                                )}
                             </div>
                         </div>
                     ))}
