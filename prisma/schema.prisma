@@ -463,3 +463,22 @@ model MonthlySubscription {
   @@index([month])
   @@map("monthly_subscriptions")
 }
+
+model MonthlyChartItem {
+  id        String   @id @default(cuid())
+  month     String
+  date      String
+  title     String
+  itemType  String   @default("Program")
+  portfolio String?
+  time      String?
+  location  String?
+  notes     String?  @db.Text
+  status    String   @default("Planned")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([month])
+  @@index([date])
+  @@map("monthly_chart_items")
+}

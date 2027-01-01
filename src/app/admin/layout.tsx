@@ -58,6 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 { name: "Committee", href: "/admin/committee", icon: <Users size={18} /> },
                 { name: "Directorates", href: "/admin/directorate", icon: <Layers size={18} /> },
                 { name: "Meetings", href: "/admin/meetings", icon: <Calendar size={18} /> },
+                { name: "Monthly Chart", href: "/admin/monthly-chart", icon: <Calendar size={18} /> },
                 { name: "Feedback / Inbox", href: "/admin/feedback", icon: <Newspaper size={18} /> },
                 { name: "Finance", href: "/admin/finance", icon: <Droplets size={18} /> },
                 { name: "Students Council", href: "/admin/councillors", icon: <Ticket size={18} /> },
